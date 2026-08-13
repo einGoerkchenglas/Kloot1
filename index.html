@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>Signal Tuner – Funkdaten auswerten</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --bg:#0d1117; --bg2:#141a22; --card:#161d26; --card2:#1c2530;
+  --line:#28323f; --line2:#374250;
+  --tx:#e6edf3; --tx2:#9aa7b4; --tx3:#6b7885;
+  --acc:#3b9dff; --acc2:#1f6feb;
+  --exc:#2ea852; --good:#7bc043; --ok:#e3b341; --bad:#e8833a; --crit:#e5484d;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--tx);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding-bottom:env(safe-area-inset-bottom);
+  overflow-x:hidden;
+}
+.wrap{max-width:880px;margin:0 auto;padding:0 14px 60px}
+
+/* ---------- Header ---------- */
+header{
+  position:sticky;top:0;z-index:20;background:rgba(13,17,23,.93);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top);
+}
+.hin{max-width:880px;margin:0 auto;padding:10px 14px 0}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.logo{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:linear-gradient(135deg,var(--acc),#7c4dff);
+  display:grid;place-items:center;font-size:16px}
+.brand h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}
+.brand small{display:block;font-size:11px;color:var(--tx3);font-weight:400}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;padding:9px 14px;background:none;border:0;border-bottom:2px solid transparent;
+  color:var(--tx3);font-size:14px;font-weight:550;cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.tab.on{color:var(--tx);border-bottom-color:var(--acc)}
+
+/* ---------- Bausteine ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:14px}
+.card > h2{font-size:13px;margin:0 0 4px;text-transform:uppercase;letter-spacing:.7px;color:var(--tx2);font-weight:650}
+.card > .sub{font-size:13px;color:var(--tx3);margin:0 0 14px}
+h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--tx3)}
+.hidden{display:none !important}
+
+/* Funkart-Kacheln */
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.kind{
+  background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px 8px;
+  text-align:center;cursor:pointer;font-family:inherit;color:var(--tx2);transition:.12s;
+}
+.kind .ic{font-size:19px;display:block;margin-bottom:3px}
+.kind .nm{display:block;font-size:12.5px;font-weight:600}
+.kind .st{display:block;font-size:10px;color:var(--tx3);margin-top:2px}
+.kind.on{border-color:var(--acc);background:rgba(59,157,255,.12);color:var(--tx)}
+.kind:disabled{opacity:.4;cursor:not-allowed}
+
+/* Segment-Umschalter */
+.seg{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:4px}
+.seg button{
+  flex:1;padding:9px 6px;border:0;border-radius:8px;background:none;color:var(--tx2);
+  font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:.12s;
+}
+.seg button.on{background:var(--acc2);color:#fff}
+
+/* Eingabefelder */
+.grp-title{font-size:11.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--tx3);
+  font-weight:650;margin:18px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.grp-title:first-child{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.f{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;transition:border-color .15s}
+.f.filled{border-color:var(--line2)}
+.f label{display:flex;align-items:baseline;gap:6px;font-size:12.5px;color:var(--tx2);font-weight:600;margin-bottom:5px}
+.f label .u{font-size:11px;color:var(--tx3);font-weight:400;margin-left:auto}
+.f .row{display:flex;align-items:center;gap:9px}
+.f input,.f select{
+  flex:1;min-width:0;background:transparent;border:0;color:var(--tx);
+  font:inherit;font-size:17px;font-weight:600;padding:2px 0;outline:none;font-variant-numeric:tabular-nums;
+}
+.f select{background:var(--card2);font-size:14.5px;font-weight:500}
+.f input::placeholder{color:#4a545f;font-weight:400}
+.f input[type=number]::-webkit-outer-spin-button,.f input[type=number]::-webkit-inner-spin-button{
+  -webkit-appearance:none;margin:0}
+.f input[type=number]{-moz-appearance:textfield}
+.pill{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;letter-spacing:.3px}
+.hint{font-size:11px;color:var(--tx3);margin-top:5px;line-height:1.35}
+
+/* Bewertungsfarben */
+.c-exc{background:rgba(46,168,82,.18);color:#57d17c}
+.c-good{background:rgba(123,192,67,.18);color:#a3d977}
+.c-ok{background:rgba(227,179,65,.18);color:#e3b341}
+.c-bad{background:rgba(232,131,58,.18);color:#f0955a}
+.c-crit{background:rgba(229,72,77,.18);color:#ff6b6f}
+.b-exc{background:var(--exc)} .b-good{background:var(--good)} .b-ok{background:var(--ok)}
+.b-bad{background:var(--bad)} .b-crit{background:var(--crit)}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:13px 20px;border-radius:11px;border:1px solid var(--line2);background:var(--card2);
+  color:var(--tx);font:inherit;font-size:14.5px;font-weight:650;cursor:pointer;transition:.12s;
+}
+.btn:hover{border-color:#4a5766}
+.btn.pri{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.btn.pri:hover{background:#2a7ef0}
+.btn.wide{width:100%}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:9px}
+.btn.danger{color:#ff8a8d}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btnrow .btn{flex:1;min-width:130px}
+
+/* Gesamtergebnis */
+.overall{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.gauge{position:relative;width:104px;height:104px;flex:0 0 104px}
+.gauge svg{transform:rotate(-90deg);display:block}
+.gauge .val{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gauge .val b{font-size:27px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.gauge .val span{font-size:10px;color:var(--tx3);display:block;margin-top:3px}
+.overall .txt{flex:1;min-width:190px}
+.overall .txt .verdict{font-size:19px;font-weight:700;margin-bottom:3px}
+.overall .txt p{margin:0;font-size:13.5px;color:var(--tx2);line-height:1.5}
+
+/* Flaschenhals */
+.bottle{border-left:3px solid var(--crit);background:var(--card2);border-radius:0 12px 12px 0;padding:14px 16px;margin-top:14px}
+.bottle .tagline{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--tx3);font-weight:650}
+.bottle .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:7px 0 10px}
+.bottle .head .n{font-size:20px;font-weight:700}
+.bottle .head .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.blk{margin-top:12px}
+.blk .t{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);font-weight:650;margin-bottom:5px}
+.blk p{margin:0;font-size:14px;line-height:1.55;color:var(--tx)}
+.target{display:inline-block;background:rgba(59,157,255,.13);border:1px solid rgba(59,157,255,.35);
+  color:#87c4ff;border-radius:9px;padding:8px 12px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+ul.steps{margin:6px 0 0;padding-left:19px}
+ul.steps li{font-size:13.5px;line-height:1.6;color:var(--tx2);margin-bottom:3px}
+
+/* Rangliste */
+.rank{display:flex;flex-direction:column;gap:2px}
+.rk{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rk:last-child{border-bottom:0}
+.rk .l{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.rk .l .idx{font-size:11px;color:var(--tx3);font-variant-numeric:tabular-nums;min-width:16px}
+.rk .r{display:flex;align-items:center;gap:9px}
+.rk .r .v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:5px;border-radius:3px;background:var(--bg2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;transition:width .45s ease}
+.rk .aff{grid-column:1/-1;font-size:11.5px;color:var(--tx3)}
+
+/* Diagnose-Hinweise */
+.notes{display:flex;flex-direction:column;gap:9px}
+.note{display:flex;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.note .ic{font-size:16px;line-height:1.3}
+.note b{display:block;font-size:13.5px;margin-bottom:2px}
+.note p{margin:0;font-size:13px;color:var(--tx2);line-height:1.5}
+.note.warn{border-color:rgba(232,131,58,.4)}
+.note.err{border-color:rgba(229,72,77,.4)}
+.note.info{border-color:rgba(59,157,255,.3)}
+
+/* Erklärungen */
+.acc{border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:8px;background:var(--card2)}
+.acc summary{padding:12px 14px;cursor:pointer;font-weight:600;font-size:14px;list-style:none;
+  display:flex;align-items:center;gap:9px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .ar{margin-left:auto;color:var(--tx3);font-size:12px;transition:transform .15s}
+.acc[open] summary .ar{transform:rotate(90deg)}
+.acc summary .abbr{font-size:11px;color:var(--tx3);font-weight:400}
+.acc .body{padding:0 14px 14px;font-size:13.5px;line-height:1.6;color:var(--tx2)}
+.acc .body p{margin:0 0 9px}
+.acc .body p:last-child{margin-bottom:0}
+.acc .body b{color:var(--tx)}
+.scale{display:flex;gap:3px;margin:9px 0}
+.scale div{flex:1;text-align:center;padding:5px 2px;border-radius:6px;font-size:10.5px;font-weight:600;line-height:1.3}
+.scale div span{display:block;font-size:9.5px;opacity:.75;font-weight:400}
+
+/* Standort & Kompass */
+.geo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.rose{width:132px;height:132px;flex:0 0 132px;position:relative}
+.rose svg{display:block;width:100%;height:100%}
+.rose .rd{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.rose .rd b{font-size:23px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.rose .rd span{display:block;font-size:11px;color:var(--tx3);margin-top:2px}
+.geo .info{flex:1;min-width:180px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--tx3)}
+.kv .v{font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
+.kv .v a{color:var(--acc);text-decoration:none}
+.geo-note{font-size:12px;color:var(--tx3);line-height:1.5;margin-top:10px}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--exc);margin-right:5px;
+  animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* Verlauf */
+.hist{display:flex;flex-direction:column;gap:8px}
+.he{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:12px 13px}
+.he.best{border-color:rgba(46,168,82,.5)}
+.he .top{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.he .top .nm{font-weight:650;font-size:14.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.he .top .sc{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.he .meta{font-size:11.5px;color:var(--tx3);margin-bottom:7px}
+.he .vals{display:flex;gap:5px;flex-wrap:wrap}
+.he .vals span{font-size:11.5px;background:var(--bg2);border-radius:6px;padding:3px 7px;
+  color:var(--tx2);font-variant-numeric:tabular-nums}
+.he .acts{display:flex;gap:6px;margin-top:9px}
+.empty{text-align:center;padding:34px 16px;color:var(--tx3);font-size:14px}
+.empty .ic{font-size:32px;display:block;margin-bottom:9px;opacity:.55}
+.crown{font-size:12px}
+
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);
+  background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:11px 18px;
+  font-size:13.5px;font-weight:600;z-index:99;opacity:0;transition:.25s;pointer-events:none;
+  box-shadow:0 8px 26px rgba(0,0,0,.5);max-width:90vw;text-align:center;
+}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+footer{text-align:center;font-size:11.5px;color:var(--tx3);padding:26px 14px 10px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hin">
+    <div class="brand">
+      <div class="logo">📡</div>
+      <div>
+        <h1>Signal Tuner</h1>
+        <small>Antennen einrichten &amp; ausrichten</small>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab on" data-tab="mess">Messung &amp; Auswertung</button>
+      <button class="tab" data-tab="hist">Verlauf &amp; Positionen</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ TAB: MESSUNG ============ -->
+<section id="tab-mess">
+
+  <div class="card">
+    <h2>1 · Funkart</h2>
+    <p class="sub">Welche Art von Funkverbindung willst du auswerten?</p>
+    <div class="kinds">
+      <button class="kind on" data-kind="mobil">
+        <span class="ic">📶</span><span class="nm">Mobilfunk</span><span class="st">LTE / 5G</span>
+      </button>
+      <button class="kind" disabled>
+        <span class="ic">📡</span><span class="nm">WLAN</span><span class="st">geplant</span>
+      </button>
+      <button class="kind" disabled>
+        <span class="ic">🛰️</span><span class="nm">Sat / DVB</span><span class="st">geplant</span>
+      </button>
+      <button class="kind" disabled>
+        <span class="ic">📻</span><span class="nm">Amateurfunk</span><span class="st">geplant</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Technologie</h2>
+    <p class="sub">Was zeigt dein Router gerade als aktive Verbindung an?</p>
+    <div class="seg" id="techSeg">
+      <button class="on" data-tech="lte">LTE / 4G</button>
+      <button data-tech="nsa">5G NSA</button>
+      <button data-tech="sa">5G SA</button>
+    </div>
+    <p class="hint" id="techHint" style="margin-top:9px"></p>
+  </div>
+
+  <div class="card">
+    <h2>3 · Messwerte</h2>
+    <p class="sub">Aus dem Web-Interface deines Routers. Leere Felder werden übersprungen – je mehr, desto genauer die Diagnose.</p>
+    <form id="form" autocomplete="off"></form>
+    <div class="btnrow">
+      <button type="button" class="btn pri" id="btnEval">Auswerten</button>
+      <button type="button" class="btn" id="btnClear">Leeren</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4 · Standort &amp; Ausrichtung</h2>
+    <p class="sub">Optional, aber am Handy sehr nützlich: GPS-Position und Kompassrichtung werden mit der Messung gespeichert – so weißt du später, wo du standest und wohin die Antenne zeigte.</p>
+
+    <div class="geo">
+      <div class="rose" id="rose"></div>
+      <div class="info">
+        <div class="kv"><span class="k">Richtung</span><span class="v" id="kvHead">–</span></div>
+        <div class="kv"><span class="k">Position</span><span class="v" id="kvPos">–</span></div>
+        <div class="kv"><span class="k">Genauigkeit</span><span class="v" id="kvAcc">–</span></div>
+        <div class="kv"><span class="k">Höhe</span><span class="v" id="kvAlt">–</span></div>
+      </div>
+    </div>
+
+    <div class="btnrow">
+      <button type="button" class="btn" id="btnGeo">Standort ermitteln</button>
+      <button type="button" class="btn" id="btnComp">Kompass starten</button>
+    </div>
+    <div class="btnrow" id="rowFix" style="margin-top:8px">
+      <button type="button" class="btn pri" id="btnFix">Richtung übernehmen</button>
+      <button type="button" class="btn sm" id="btnGeoReset">Zurücksetzen</button>
+    </div>
+
+    <div class="geo-note" id="geoNote"></div>
+
+    <div class="grp-title" style="margin-top:16px">Manuell eintragen</div>
+    <div class="fields">
+      <div class="f" data-k="mhead">
+        <label>Antennenrichtung<span class="u">Grad</span></label>
+        <div class="row">
+          <input type="number" inputmode="decimal" id="i_mhead" placeholder="135" step="1" min="0" max="359">
+          <span class="pill c-good" id="p_mhead" style="display:none"></span>
+        </div>
+        <div class="hint">0° = Norden, 90° = Osten, 180° = Süden, 270° = Westen</div>
+      </div>
+      <div class="f" data-k="mtilt">
+        <label>Neigung / Elevation<span class="u">Grad</span></label>
+        <div class="row">
+          <input type="number" inputmode="decimal" id="i_mtilt" placeholder="5" step="1" min="-45" max="90">
+        </div>
+        <div class="hint">Positiv = nach oben geneigt. Bei Richtantennen mit anfangs 0° starten.</div>
+      </div>
+      <div class="f" data-k="mnote">
+        <label>Notiz zum Aufbau<span class="u">frei</span></label>
+        <div class="row">
+          <input type="text" id="i_mnote" placeholder="z.B. Yagi 11 dBi, 3 m Kabel, Giebel Ost">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result"></div>
+
+  <div class="card">
+    <h2>Erklärung der Werte</h2>
+    <p class="sub">Was bedeutet welcher Wert – und worauf wirkt er sich aus?</p>
+    <div id="explain"></div>
+  </div>
+
+  <div class="card">
+    <h2>Grundregeln für die Ausrichtung</h2>
+    <div id="rules"></div>
+  </div>
+
+</section>
+
+<!-- ============ TAB: VERLAUF ============ -->
+<section id="tab-hist" class="hidden">
+  <div class="card">
+    <h2>Gespeicherte Positionen</h2>
+    <p class="sub">Miss an mehreren Antennenpositionen und vergleiche. Die beste Messung wird markiert.</p>
+    <div id="histList" class="hist"></div>
+    <div class="btnrow">
+      <button type="button" class="btn sm" id="btnExport">Exportieren (JSON)</button>
+      <button type="button" class="btn sm" id="btnImport">Importieren</button>
+      <button type="button" class="btn sm danger" id="btnWipe">Alle löschen</button>
+    </div>
+    <input type="file" id="fileIn" accept="application/json,.json" class="hidden">
+  </div>
+
+  <div class="card">
+    <h2>So gehst du beim Ausrichten vor</h2>
+    <div class="acc" open>
+      <div class="body" style="padding:14px">
+        <p><b>1.</b> Router an die geplante Position bringen, <b>2–3 Minuten warten</b> – die Werte brauchen Zeit, bis sich die Zellwahl stabilisiert hat.</p>
+        <p><b>2.</b> Werte eintragen. Am Handy zusätzlich <b>Standort ermitteln</b> und <b>Kompass starten</b>: Handy flach in Verlängerung der Antenne halten, „Richtung übernehmen“ tippen. Dann auswerten und mit einem Namen speichern (z.B. „Dachboden Giebel“).</p>
+        <p><b>3.</b> Antenne um <b>10–15°</b> weiterdrehen oder die Position verändern, wieder warten, wieder messen. Weil Richtung und Koordinaten mitgespeichert werden, findest du die beste Einstellung später exakt wieder – auch wenn du zwischendurch alles verstellt hast.</p>
+        <p><b>4.</b> Vergleiche hier den Verlauf. Achte nicht nur auf RSRP – die beste Position ist die mit dem <b>höchsten SINR</b> bei brauchbarem RSRP.</p>
+        <p><b>5.</b> Zum Schluss einen echten Speedtest an der besten Position machen. Die Funkwerte sagen dir das Potenzial, nicht die tatsächliche Rate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Signal Tuner · läuft komplett offline, alle Daten bleiben auf diesem Gerät<br>
+  Richtwerte nach 3GPP-Praxis – kein Ersatz für eine Messung mit kalibriertem Equipment.
+</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+   METRIK-DEFINITIONEN
+   scale: Stützpunkte [Messwert, Score 0-100], linear interpoliert.
+   Schwellen orientiert an 3GPP-Praxis / gängigen Router-Bewertungen.
+   ===================================================================== */
+
+const CAT = [
+  {min:85, key:'exc',  label:'Exzellent'},
+  {min:68, key:'good', label:'Gut'},
+  {min:48, key:'ok',   label:'Brauchbar'},
+  {min:28, key:'bad',  label:'Schwach'},
+  {min:-1, key:'crit', label:'Kritisch'}
+];
+const catOf = s => CAT.find(c => s >= c.min);
+
+const M = {
+
+  /* ---------- LTE ---------- */
+  rsrp: {
+    name:'RSRP', full:'Reference Signal Received Power', unit:'dBm', group:'LTE',
+    ph:'-85', step:1, min:-140, max:-30, primary:true,
+    scale:[[-125,0],[-115,10],[-110,22],[-105,35],[-100,48],[-95,60],[-90,70],[-85,81],[-80,90],[-75,96],[-70,100]],
+    ranges:[['≥ -80','Exzellent','exc'],['-80…-90','Gut','good'],['-90…-100','Brauchbar','ok'],['-100…-110','Schwach','bad'],['< -110','Kritisch','crit']],
+    affects:'Reichweite, Verbindungsstabilität, Uplink',
+    impact:'RSRP ist die reine Empfangsstärke des Referenzsignals – dein „wie laut kommt die Zelle an“. Ist er zu niedrig, muss der Router mit maximaler Sendeleistung zurückfunken, die Modulation wird heruntergestuft und die Verbindung reißt bei Regen, Laub oder Zellwechsel ab. Er ist der Wert, den du durch Antennenposition und -höhe am direktesten beeinflusst.',
+    goal:-90, ideal:-80,
+    goalTxt:'Ziel: besser als <b>-90 dBm</b>, angestrebt <b>-80 bis -85 dBm</b>. Unter -105 dBm wird es unzuverlässig.',
+    steps:[
+      'Antenne höher setzen – jeder Meter über Dachkante bringt oft mehr als jede Drehung.',
+      'Richtantenne (LPDA/Yagi/Panel) exakt auf den Sendemast ausrichten; Standort des Masts vorher über eine Mastkarte suchen.',
+      'Sichtlinie freiräumen: Metalldach, Wärmeschutzglas und nasse Bäume kosten 10–20 dB.',
+      'Kabel kurz halten und Qualität prüfen – 10 m Billigkabel bei 2600 MHz fressen leicht 5 dB.',
+      'Realistisch sind durch saubere Ausrichtung +5 bis +15 dB gegenüber der Stabantenne.'
+    ],
+    explain:'Die durchschnittliche Leistung, die pro Referenzsignal-Träger bei dir ankommt – unabhängig von der Kanalbandbreite. Deshalb ist RSRP der einzige Pegelwert, den du zwischen verschiedenen Bändern und Zellen fair vergleichen kannst. Die Skala ist logarithmisch: 3 dB mehr heißt doppelte Leistung, 10 dB mehr heißt zehnfach.'
+  },
+
+  rsrq: {
+    name:'RSRQ', full:'Reference Signal Received Quality', unit:'dB', group:'LTE',
+    ph:'-10', step:0.5, min:-30, max:-2, primary:true,
+    scale:[[-22,0],[-20,12],[-18,26],[-16,40],[-14,55],[-12,70],[-11,80],[-10,88],[-9,95],[-8,100]],
+    ranges:[['≥ -10','Exzellent','exc'],['-10…-13','Gut','good'],['-13…-16','Brauchbar','ok'],['-16…-20','Schwach','bad'],['< -20','Kritisch','crit']],
+    affects:'Zellauslastung, Ping unter Last, Stabilität',
+    impact:'RSRQ setzt das Nutzsignal ins Verhältnis zur gesamten empfangenen Leistung. Ein schlechter Wert bei gutem RSRP heißt fast immer: die Zelle ist voll oder du siehst zu viele Nachbarzellen gleichzeitig. Folge sind schwankende Latenz zur Hauptverkehrszeit, Einbrüche der Datenrate und ungewollte Zellwechsel.',
+    goal:-13, ideal:-10,
+    goalTxt:'Ziel: besser als <b>-13 dB</b>, angestrebt <b>-10 dB oder besser</b>. Unter -16 dB ist die Zelle überlastet oder stark gestört.',
+    steps:[
+      'Richtantenne enger auf eine Zelle bündeln – das blendet Nachbarzellen und deren Störanteil aus.',
+      'Antenne wenige Grad drehen und beobachten: RSRQ reagiert oft stärker als RSRP.',
+      'Prüfen, ob der Wert tageszeitabhängig ist – morgens gut, abends schlecht heißt Zellauslastung, nicht Ausrichtung.',
+      'Wenn möglich im Router ein anderes Band oder eine andere Zelle (PCI-Lock / Band-Lock) festsetzen.',
+      'Sehr niedriges RSRQ bei sehr gutem RSRP: du stehst zu nah zwischen zwei Sektoren – ein paar Grad Drehung entscheiden.'
+    ],
+    explain:'RSRQ = N × RSRP / RSSI, wobei N die Anzahl der Resource Blocks ist. Weil RSSI mit Last und Störern steigt, sinkt RSRQ, sobald die Zelle voll ist – selbst wenn dein Pegel unverändert bleibt. Genau deshalb ist RSRQ dein Indikator für „ist da noch Platz für mich“.'
+  },
+
+  sinr: {
+    name:'SINR', full:'Signal to Interference plus Noise Ratio', unit:'dB', group:'LTE',
+    ph:'15', step:0.5, min:-20, max:40, primary:true,
+    scale:[[-6,0],[-3,8],[0,20],[3,32],[6,44],[10,58],[13,70],[16,80],[20,90],[24,97],[30,100]],
+    ranges:[['≥ 20','Exzellent','exc'],['13…20','Gut','good'],['5…13','Brauchbar','ok'],['0…5','Schwach','bad'],['< 0','Kritisch','crit']],
+    affects:'Datenrate, Ping, Jitter, MIMO',
+    impact:'SINR ist der wichtigste Wert für die tatsächliche Geschwindigkeit. Er bestimmt, welche Modulation die Zelle dir zutraut – von QPSK (langsam) bis 256QAM (schnell) – und ob 2×2 oder 4×4 MIMO funktioniert. Ein niedriger SINR erzeugt Übertragungsfehler, die per HARQ neu gesendet werden müssen: genau das treibt deinen Ping nach oben und macht ihn unregelmäßig (Jitter). Für stabiles Gaming und Videotelefonie ist SINR der Wert, den du optimieren musst.',
+    goal:13, ideal:20,
+    goalTxt:'Ziel: mindestens <b>13 dB</b>, angestrebt <b>20 dB oder mehr</b>. Unter 5 dB bricht die Datenrate ein, unter 0 dB ist kaum noch Durchsatz möglich.',
+    steps:[
+      'Richtantenne mit hohem Gewinn und schmalem Öffnungswinkel verwenden – sie unterdrückt Störer aus anderen Richtungen.',
+      'In kleinen Schritten (10°) drehen und jeweils 2 Minuten warten – SINR ist träge und reagiert stark auf Feinausrichtung.',
+      'Bei Kreuzpolarisation die beiden Antennen sauber auf ±45° stellen; falsche Polarisation kostet massiv SINR.',
+      'Störquellen im Haus prüfen: Repeater, defekte Netzteile, LED-Trafos, Powerline-Adapter.',
+      'Ein höheres Band (z.B. 1800/2600 MHz statt 800 MHz) ist oft weniger belegt und liefert besseren SINR – trotz schlechterem RSRP.'
+    ],
+    explain:'Das Verhältnis von Nutzsignal zur Summe aus Störsignalen und Rauschen. Anders als RSRP sagt SINR nicht „wie laut“, sondern „wie sauber“. Ein starkes, aber verrauschtes Signal ist für Daten wertlos – deshalb ist eine Position mit -95 dBm RSRP und 22 dB SINR fast immer schneller als eine mit -75 dBm RSRP und 5 dB SINR.'
+  },
+
+  rssi: {
+    name:'RSSI', full:'Received Signal Strength Indicator', unit:'dBm', group:'LTE',
+    ph:'-60', step:1, min:-110, max:-20, primary:false,
+    scale:[[-95,5],[-88,20],[-82,40],[-75,62],[-68,82],[-60,95],[-52,100],[-45,92],[-38,70],[-30,45]],
+    ranges:[['-50…-65','Exzellent','exc'],['-65…-75','Gut','good'],['-75…-85','Brauchbar','ok'],['-85…-95','Schwach','bad'],['< -95 / > -40','Kritisch','crit']],
+    affects:'Gesamtpegel inkl. Störanteil (Kontextwert)',
+    impact:'RSSI ist die gesamte im Kanal empfangene Leistung – Nutzsignal, Nachbarzellen, Rauschen und Störer zusammen. Deshalb ist ein hoher RSSI allein kein gutes Zeichen: steigt er, während RSRP gleich bleibt, hast du mehr Störung eingefangen, nicht mehr Nutzsignal. Bewerte RSSI immer nur zusammen mit RSRP.',
+    goal:-75, ideal:-65,
+    goalTxt:'Ziel: <b>-65 bis -75 dBm</b>. Entscheidend ist aber der Abstand zu RSRP – siehe Diagnosehinweise.',
+    steps:[
+      'Nicht isoliert optimieren – RSSI folgt automatisch, wenn RSRP und SINR stimmen.',
+      'Ist RSSI hoch, aber RSRQ schlecht: du fängst Störleistung ein. Antenne schmaler bündeln oder wegdrehen von der Störquelle.',
+      'Ist RSSI extrem hoch (über -40 dBm): du stehst sehr nah am Mast, der Empfänger kann übersteuern. Dann Antennengewinn reduzieren oder Dämpfungsglied einsetzen.'
+    ],
+    explain:'Weil RSSI über die gesamte Kanalbandbreite gemessen wird, hängt er von der Bandbreite ab: bei 20 MHz liegt er rechnerisch rund 30–31 dB über RSRP, bei 10 MHz rund 27–28 dB. Ein deutlich größerer Abstand bedeutet, dass ein großer Teil der empfangenen Leistung gar nicht dein Nutzsignal ist.'
+  },
+
+  cqi: {
+    name:'CQI', full:'Channel Quality Indicator', unit:'', ulabel:'0–15', group:'LTE',
+    ph:'11', step:1, min:0, max:15, primary:true,
+    scale:[[0,0],[3,18],[5,32],[7,48],[9,64],[11,80],[13,92],[15,100]],
+    ranges:[['13–15','Exzellent','exc'],['10–12','Gut','good'],['7–9','Brauchbar','ok'],['4–6','Schwach','bad'],['0–3','Kritisch','crit']],
+    affects:'Modulation, maximale Datenrate',
+    impact:'Der CQI ist die Note, die dein Router der Zelle meldet: „so gut kann ich empfangen“. Die Zelle wählt danach die Modulation. Ein CQI unter 7 bedeutet, dass nur robuste, aber langsame Modulation verwendet wird – die Bandbreite liegt brach.',
+    goal:10, ideal:13,
+    goalTxt:'Ziel: <b>10 oder höher</b>, angestrebt <b>13–15</b>. Unter 7 verschenkst du den Großteil der möglichen Datenrate.',
+    steps:[
+      'CQI folgt direkt dem SINR – optimiere den SINR, der CQI zieht nach.',
+      'Schwankender CQI bei festem Aufbau deutet auf bewegliche Störer oder Reflexionen hin (Bäume im Wind, Verkehr).'
+    ],
+    explain:'Ein Index von 0 bis 15, den das Endgerät an die Basisstation meldet. Er ist kein physikalischer Messwert, sondern eine Empfehlung, welches Modulations- und Codierschema gerade fehlerfrei durchkommt.'
+  },
+
+  txpwr: {
+    name:'TX-Power', full:'Sendeleistung des Routers (Uplink)', unit:'dBm', group:'LTE',
+    ph:'8', step:1, min:-45, max:26, primary:true, invert:true,
+    scale:[[-30,100],[0,88],[6,78],[10,68],[14,54],[17,40],[20,24],[23,5],[26,0]],
+    ranges:[['< 5','Exzellent','exc'],['5…12','Gut','good'],['12…17','Brauchbar','ok'],['17…21','Schwach','bad'],['> 21','Kritisch','crit']],
+    affects:'Uplink-Rate, Ping, Verbindungsabbrüche',
+    impact:'Hier ist niedriger besser. Der Router regelt seine Sendeleistung automatisch hoch, wenn die Zelle ihn schlecht hört. Klebt der Wert bei 21–23 dBm (dem Maximum), bist du am Uplink-Limit: Uploads brechen ein, der Ping steigt, und bei kleinsten Verschlechterungen fliegt die Verbindung raus. Das ist der ehrlichste Indikator dafür, ob deine Antenne wirklich passt – denn der Uplink ist der schwächere Teil der Verbindung.',
+    goal:15, ideal:5,
+    goalTxt:'Ziel: dauerhaft unter <b>15 dBm</b>, ideal unter <b>5 dBm</b>. Alles über 20 dBm heißt: Antenne verbessern.',
+    steps:[
+      'Antenne besser ausrichten oder höher setzen – die Sendeleistung fällt automatisch, sobald der Pegel steigt.',
+      'Kabelverluste reduzieren: Dämpfung im Kabel wirkt im Uplink genauso wie im Downlink.',
+      'Beide MIMO-Anschlüsse belegen und auf feste Polarisation achten.',
+      'Wenn der Wert trotz gutem RSRP hoch bleibt, ist die Zelle weit entfernt (Timing Advance prüfen) oder das Band ungünstig.'
+    ],
+    explain:'Die aktuelle Sendeleistung deines Routers Richtung Mast, maximal meist 23 dBm (200 mW). Viele Router zeigen den Wert als „TX Power“, „PUSCH TX Power“ oder „UL Power“ an.'
+  },
+
+  /* ---------- 5G NR ---------- */
+  nr_rsrp: {
+    name:'SS-RSRP', full:'5G NR Reference Signal Received Power', unit:'dBm', group:'5G NR',
+    ph:'-85', step:1, min:-140, max:-30, primary:true,
+    scale:[[-125,0],[-115,10],[-110,22],[-105,35],[-100,48],[-95,60],[-90,70],[-85,81],[-80,90],[-75,96],[-70,100]],
+    ranges:[['≥ -80','Exzellent','exc'],['-80…-90','Gut','good'],['-90…-100','Brauchbar','ok'],['-100…-110','Schwach','bad'],['< -110','Kritisch','crit']],
+    affects:'5G-Reichweite, Beam-Qualität, Stabilität',
+    impact:'Wie bei LTE der Pegelwert, gemessen am Synchronisationssignal des 5G-Beams. Zu niedrig bedeutet, dass der Router auf LTE zurückfällt oder zwischen 4G und 5G pendelt. Bei 5G ist der Wert besonders richtungsabhängig, weil die Zelle mit Beamforming arbeitet.',
+    goal:-90, ideal:-80,
+    goalTxt:'Ziel: besser als <b>-90 dBm</b>, angestrebt <b>-80 bis -85 dBm</b>.',
+    steps:[
+      'Richtantenne fürs richtige Band wählen – 3,5 GHz braucht andere Antennen als 700 MHz.',
+      'Bei 3,5 GHz zählt freie Sicht: schon eine Wand oder ein Baum kostet dich das halbe Signal.',
+      'Sehr fein ausrichten – der Beam ist schmal, 5° können mehrere dB ausmachen.',
+      'Pendelt der Router zwischen 4G und 5G, ist der Pegel an der Grenze: dann lieber ein paar dB mehr Reserve schaffen.'
+    ],
+    explain:'SS-RSRP wird auf dem SSB (Synchronization Signal Block) gemessen und ist das 5G-Gegenstück zu RSRP. Die Bewertungsskala ist dieselbe, aber wegen der höheren Frequenzen ist derselbe Pegel schwerer zu erreichen.'
+  },
+
+  nr_rsrq: {
+    name:'SS-RSRQ', full:'5G NR Reference Signal Received Quality', unit:'dB', group:'5G NR',
+    ph:'-11', step:0.5, min:-30, max:-2, primary:true,
+    scale:[[-22,0],[-20,12],[-18,26],[-16,40],[-14,55],[-12,70],[-11,80],[-10,88],[-9,95],[-8,100]],
+    ranges:[['≥ -10','Exzellent','exc'],['-10…-13','Gut','good'],['-13…-16','Brauchbar','ok'],['-16…-20','Schwach','bad'],['< -20','Kritisch','crit']],
+    affects:'5G-Zellauslastung, Störanteil',
+    impact:'Gibt an, wie viel vom Empfangenen tatsächlich dein 5G-Nutzsignal ist. Schlechte Werte bei gutem SS-RSRP deuten auf eine ausgelastete Zelle oder Überlappung mehrerer Beams hin.',
+    goal:-13, ideal:-10,
+    goalTxt:'Ziel: besser als <b>-13 dB</b>, angestrebt <b>-10 dB</b>.',
+    steps:[
+      'Antenne enger auf einen Beam ausrichten statt „irgendwie Richtung Mast“.',
+      'Tageszeitabhängigkeit prüfen – schlechte Werte nur abends bedeuten Auslastung.',
+      'Falls verfügbar, im Router einen anderen NR-Band-Kanal festlegen.'
+    ],
+    explain:'Das 5G-Gegenstück zu RSRQ, gemessen auf dem SSB. Gleiche Logik, gleiche Schwellwerte.'
+  },
+
+  nr_sinr: {
+    name:'SS-SINR', full:'5G NR Signal to Interference plus Noise Ratio', unit:'dB', group:'5G NR',
+    ph:'18', step:0.5, min:-20, max:40, primary:true,
+    scale:[[-6,0],[-3,8],[0,20],[3,32],[6,44],[10,58],[13,70],[16,80],[20,90],[24,97],[30,100]],
+    ranges:[['≥ 20','Exzellent','exc'],['13…20','Gut','good'],['5…13','Brauchbar','ok'],['0…5','Schwach','bad'],['< 0','Kritisch','crit']],
+    affects:'5G-Datenrate, Ping, Modulation',
+    impact:'Der entscheidende Wert für die 5G-Geschwindigkeit. Erst ab etwa 20 dB nutzt der Router hohe Modulationsstufen und du siehst die Raten, für die du 5G überhaupt gebucht hast. Darunter ist 5G oft nicht schneller als gutes LTE, und der Ping profitiert nicht.',
+    goal:13, ideal:20,
+    goalTxt:'Ziel: mindestens <b>13 dB</b>, für volle 5G-Raten <b>20–25 dB</b>.',
+    steps:[
+      'Fein ausrichten – bei 5G bringt die letzten 5° mehr als bei LTE.',
+      'Freie Sicht zum Mast herstellen; bei 3,5 GHz gibt es praktisch keine brauchbare Beugung um Hindernisse.',
+      'Polarisation der Antennen sauber einhalten.',
+      'Bei dauerhaft niedrigem Wert prüfen, ob reines LTE mit besserem SINR unterm Strich schneller ist.'
+    ],
+    explain:'Signal-zu-Stör-Verhältnis auf dem 5G-Synchronisationssignal. Bewertet wie der LTE-SINR, ist aber wegen Beamforming noch stärker von der exakten Ausrichtung abhängig.'
+  },
+
+  /* ---------- Kontext / optional ---------- */
+  band: {
+    name:'Band / Frequenz', full:'Aktuell genutztes Frequenzband', unit:'', group:'Kontext',
+    type:'select', primary:false, noScore:true,
+    options:['','B20 – 800 MHz','B8 – 900 MHz','B3 – 1800 MHz','B1 – 2100 MHz','B7 – 2600 MHz','B38/B40 – TDD 2,3–2,6 GHz','n28 – 700 MHz','n78 – 3,5 GHz','anderes / unbekannt'],
+    affects:'Reichweite vs. Kapazität',
+    impact:'Niedrige Bänder (700–900 MHz) kommen weit und durch Wände, sind aber schmal und oft überfüllt. Hohe Bänder (1800 MHz aufwärts, 3,5 GHz) bieten viel Bandbreite, brauchen aber deutlich bessere Sichtverbindung.',
+    goalTxt:'Kein Zielwert – aber die Bandwahl entscheidet, welche Antenne und welcher Standort sinnvoll sind.',
+    steps:[],
+    explain:'Das Band bestimmt die passende Antenne: eine Breitbandantenne deckt vieles ab, eine bandoptimierte Antenne bringt mehr Gewinn. Zeigt dein Router mehrere Bänder gleichzeitig (Carrier Aggregation), trage die Werte des Hauptbands / PCC ein.'
+  },
+
+  bw: {
+    name:'Kanalbandbreite', full:'Bandbreite der Verbindung', unit:'MHz', group:'Kontext',
+    type:'select', primary:false, noScore:true,
+    options:['','1.4','3','5','10','15','20','40','50','60','80','100'],
+    affects:'Maximale Datenrate, RSSI-Bezug',
+    impact:'Die Bandbreite begrenzt die Höchstgeschwindigkeit direkt: 20 MHz LTE liefern bei gleicher Qualität rund doppelt so viel wie 10 MHz. Für die App ist sie zusätzlich wichtig, um den erwarteten Abstand zwischen RSSI und RSRP zu berechnen.',
+    goalTxt:'Kein Zielwert – aber bei sehr schmaler Bandbreite bringt weitere Signaloptimierung wenig, dann limitiert die Zelle.',
+    steps:[],
+    explain:'LTE nutzt 1,4 bis 20 MHz pro Träger, 5G NR meist 20 bis 100 MHz. Mehrere Träger können per Carrier Aggregation gebündelt werden – dann zählt die Summe.'
+  },
+
+  ta: {
+    name:'Timing Advance', full:'Laufzeitkorrektur zur Zelle', unit:'TA', group:'Kontext',
+    ph:'12', step:1, min:0, max:1282, primary:false, noScore:true,
+    affects:'Entfernung zum Mast, Grundlatenz',
+    impact:'Der Timing Advance sagt dir, wie weit die Zelle entfernt ist – ein TA-Schritt entspricht bei LTE etwa 78 Metern. Große Entfernung heißt: mehr Grundlatenz, hoher Uplink-Bedarf und wenig Spielraum, wenn das Wetter umschlägt.',
+    goalTxt:'Kein Zielwert. Nutze ihn zur Kontrolle, ob du wirklich auf die nächstgelegene Zelle ausgerichtet bist.',
+    steps:[],
+    explain:'Springt der TA nach dem Drehen der Antenne deutlich, hast du eine andere (weiter entfernte) Zelle erwischt. Bei LTE: Entfernung ≈ TA × 78 m.'
+  },
+
+  ping: {
+    name:'Gemessener Ping', full:'Latenz aus einem Speedtest', unit:'ms', group:'Kontext',
+    ph:'32', step:1, min:0, max:3000, primary:false, noScore:true,
+    affects:'Kontrollwert für die Diagnose',
+    impact:'Der Realitätscheck. Liegt der Ping deutlich über dem, was die Funkwerte erwarten lassen, liegt das Problem meist nicht an der Antenne, sondern an Zellauslastung, CGNAT oder dem Tarif.',
+    goalTxt:'Richtwerte: LTE 25–45 ms, 5G NSA 20–35 ms, 5G SA 10–25 ms – jeweils zu einem nahen Server.',
+    steps:[],
+    explain:'Miss immer zum selben Server, sonst vergleichst du Äpfel mit Birnen. Für die Bewertung der Antennenposition ist der Jitter (Schwankung) aussagekräftiger als der Mittelwert.'
+  },
+
+  rsrp1: {
+    name:'RSRP Antenne 2', full:'Pegel des zweiten MIMO-Pfads', unit:'dBm', group:'Kontext',
+    ph:'-87', step:1, min:-140, max:-30, primary:false, noScore:true,
+    affects:'MIMO-Balance, effektive Datenrate',
+    impact:'Beide MIMO-Pfade sollten annähernd gleich stark empfangen. Weichen sie um mehr als etwa 6 dB voneinander ab, arbeitet MIMO nicht richtig – du verlierst bis zur Hälfte der möglichen Datenrate, obwohl der Hauptwert gut aussieht.',
+    goalTxt:'Ziel: Unterschied zum Haupt-RSRP <b>unter 6 dB</b>.',
+    steps:[],
+    explain:'Trage hier den Pegel des zweiten Antennenanschlusses ein (im Router oft „RSRP1“, „RX1“ oder „Antenne 2“). Große Abweichungen deuten auf ein loses Kabel, einen defekten Stecker, falsche Polarisation oder eine verdeckte zweite Antenne hin.'
+  }
+};
+
+const TECH = {
+  lte: {label:'LTE / 4G', groups:['LTE','Kontext'],
+        hint:'Klassisches 4G. Trage die Werte des Hauptträgers (PCC) ein, falls dein Router mehrere Bänder bündelt.'},
+  nsa: {label:'5G NSA', groups:['LTE','5G NR','Kontext'],
+        hint:'5G ohne eigenes Kernnetz: LTE bleibt der Anker und trägt die Steuerung – der Ping hängt hier weiterhin stark am LTE-Teil. Trage beide Blöcke ein.'},
+  sa:  {label:'5G SA', groups:['5G NR','Kontext'],
+        hint:'Reines 5G im Standalone-Betrieb. Nur die NR-Werte sind relevant, dafür ist die Latenz spürbar niedriger.'}
+};
+
+const RULES = [
+  ['Höhe schlägt Gewinn','Ein Meter mehr Höhe über die Dachkante bringt oft mehr als eine Antenne mit 3 dB mehr Gewinn. Erst Standort optimieren, dann Hardware.'],
+  ['Warten nach jeder Änderung','Nach dem Drehen 2–3 Minuten warten und die Werte neu ablesen. Router mitteln über die Zeit – sofort abgelesene Werte sind wertlos.'],
+  ['SINR schlägt RSRP','Wenn du dich entscheiden musst: nimm die Position mit dem besseren SINR. Ein sauberes schwächeres Signal ist schneller als ein starkes, verrauschtes.'],
+  ['Immer beide Anschlüsse belegen','MIMO braucht zwei Antennen. Eine einzelne Antenne an einem von zwei Anschlüssen halbiert deine Datenrate.'],
+  ['Polarisation einhalten','Kreuzpolarisierte Antennen auf ±45° montieren, nicht beliebig verdreht. Falsche Polarisation kostet schnell 10 dB und viel SINR.'],
+  ['Kabel sind Verlust','Jeder Meter Koax dämpft, bei hohen Frequenzen deutlich. Antenne nah am Router, Kabel so kurz wie möglich, hochwertige Stecker.'],
+  ['Am Ende ein Speedtest','Funkwerte zeigen das Potenzial. Bestätigt wird die Position erst durch einen Speedtest zur passenden Tageszeit.']
+];
+
+/* =====================================================================
+   Hilfsfunktionen
+   ===================================================================== */
+const $  = (s,r=document) => r.querySelector(s);
+const $$ = (s,r=document) => Array.from(r.querySelectorAll(s));
+
+function interp(pts, v){
+  if(v <= pts[0][0]) return pts[0][1];
+  if(v >= pts[pts.length-1][0]) return pts[pts.length-1][1];
+  for(let i=0;i<pts.length-1;i++){
+    const [x1,y1] = pts[i], [x2,y2] = pts[i+1];
+    if(v >= x1 && v <= x2) return y1 + (v-x1)/(x2-x1)*(y2-y1);
+  }
+  return 0;
+}
+const fmt = (v,u) => (Math.round(v*10)/10) + (u ? ' '+u : '');
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('on'), 2200);
+}
+
+/* =====================================================================
+   Zustand
+   ===================================================================== */
+let tech = 'lte';
+let lastEval = null;
+const LS = 'signaltuner.history.v1';
+const loadHist = () => { try{ return JSON.parse(localStorage.getItem(LS)) || []; }catch{ return []; } };
+const saveHist = h => localStorage.setItem(LS, JSON.stringify(h));
+
+/* =====================================================================
+   Formular aufbauen
+   ===================================================================== */
+function buildForm(){
+  const keep = collectRaw();
+  const groups = TECH[tech].groups;
+  let html = '';
+  groups.forEach(g => {
+    const keys = Object.keys(M).filter(k => M[k].group === g);
+    if(!keys.length) return;
+    const title = g === 'Kontext' ? 'Zusatzangaben (optional, verbessern die Diagnose)' : g;
+    html += `<div class="grp-title">${title}</div><div class="fields">`;
+    keys.forEach(k => {
+      const m = M[k];
+      const v = keep[k] !== undefined ? keep[k] : '';
+      const ul = m.ulabel || m.unit || '';
+      if(m.type === 'select'){
+        html += `<div class="f" data-k="${k}">
+          <label>${m.name}<span class="u">${ul}</span></label>
+          <div class="row"><select id="i_${k}">` +
+          m.options.map(o => `<option value="${o}"${String(v)===o?' selected':''}>${o||'– keine Angabe –'}</option>`).join('') +
+          `</select></div></div>`;
+      } else {
+        html += `<div class="f" data-k="${k}">
+          <label>${m.name}<span class="u">${ul}</span></label>
+          <div class="row">
+            <input type="number" inputmode="decimal" id="i_${k}" placeholder="${m.ph}"
+                   step="${m.step}" min="${m.min}" max="${m.max}" value="${v}">
+            <span class="pill" id="p_${k}" style="display:none"></span>
+          </div></div>`;
+      }
+    });
+    html += `</div>`;
+  });
+  $('#form').innerHTML = html;
+  $('#techHint').textContent = TECH[tech].hint;
+
+  $$('#form input, #form select').forEach(el => {
+    el.addEventListener('input', () => livePill(el.id.slice(2)));
+    livePill(el.id.slice(2));
+  });
+}
+
+function livePill(k){
+  const m = M[k], el = $('#i_'+k), box = el.closest('.f'), pill = $('#p_'+k);
+  const has = el.value !== '';
+  box.classList.toggle('filled', has);
+  if(!pill) return;
+  if(!has || m.noScore){ pill.style.display = 'none'; return; }
+  const s = interp(m.scale, parseFloat(el.value));
+  const c = catOf(s);
+  pill.style.display = '';
+  pill.className = 'pill c-'+c.key;
+  pill.textContent = c.label;
+}
+
+function collectRaw(){
+  const o = {};
+  $$('#form input, #form select').forEach(el => {
+    const k = el.id.slice(2);
+    if(el.value !== '') o[k] = el.type === 'number' ? parseFloat(el.value) : el.value;
+  });
+  return o;
+}
+
+/* =====================================================================
+   Auswertung
+   ===================================================================== */
+function evaluate(){
+  const raw = collectRaw();
+  const scored = [];
+  Object.keys(raw).forEach(k => {
+    const m = M[k];
+    if(!m || m.noScore) return;
+    const v = raw[k];
+    if(typeof v !== 'number' || isNaN(v)) return;
+    const s = interp(m.scale, v);
+    scored.push({key:k, m, v, score:s, cat:catOf(s)});
+  });
+
+  if(!scored.length){
+    $('#result').innerHTML = `<div class="card"><div class="empty">
+      <span class="ic">✏️</span>Trage mindestens einen bewertbaren Wert ein –<br>am besten RSRP, RSRQ und SINR.</div></div>`;
+    lastEval = null;
+    return;
+  }
+
+  scored.sort((a,b) => a.score - b.score);
+  const prim = scored.filter(x => x.m.primary);
+  const pool = prim.length ? prim : scored;
+  const bottleneck = pool[0];
+
+  const avg = pool.reduce((a,x)=>a+x.score,0)/pool.length;
+  const overall = Math.round(0.55*pool[0].score + 0.45*avg);
+
+  lastEval = {tech, raw, scored, bottleneck, overall, ts:Date.now()};
+  renderResult(lastEval);
+  $('#result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function gauge(score){
+  const c = catOf(score), R = 44, C = 2*Math.PI*R;
+  const off = C * (1 - score/100);
+  return `<div class="gauge">
+    <svg width="104" height="104" viewBox="0 0 104 104">
+      <circle cx="52" cy="52" r="${R}" fill="none" stroke="#222b36" stroke-width="9"/>
+      <circle cx="52" cy="52" r="${R}" fill="none" stroke="var(--${c.key})" stroke-width="9"
+              stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}"/>
+    </svg>
+    <div class="val"><b style="color:var(--${c.key})">${score}</b><span>von 100</span></div>
+  </div>`;
+}
+
+function verdictText(s, bn){
+  if(s >= 85) return 'Sehr gute Verbindung. Größere Verbesserungen sind hier kaum noch zu holen – Feintuning lohnt nur, wenn du konkrete Probleme hast.';
+  if(s >= 68) return 'Solide Verbindung. Der Aufbau funktioniert; mit Feinausrichtung ist noch etwas Luft nach oben.';
+  if(s >= 48) return 'Brauchbar, aber nicht ausgereizt. Der unten genannte Wert bremst dich spürbar – dort ansetzen.';
+  if(s >= 28) return 'Schwache Verbindung. Rechne mit Einbrüchen bei Last und schwankendem Ping. Die Antennenposition sollte überarbeitet werden.';
+  return 'Kritisch. In diesem Zustand ist keine zuverlässige Nutzung möglich – Position, Ausrichtung und Verkabelung von Grund auf prüfen.';
+}
+
+function renderResult(E){
+  const bn = E.bottleneck, m = bn.m;
+  let h = '';
+
+  /* Gesamt */
+  h += `<div class="card"><h2>Ergebnis</h2>
+    <div class="overall">${gauge(E.overall)}
+      <div class="txt">
+        <div class="verdict" style="color:var(--${catOf(E.overall).key})">${catOf(E.overall).label}</div>
+        <p>${verdictText(E.overall, bn)}</p>
+      </div>
+    </div>`;
+
+  /* Flaschenhals */
+  h += `<div class="bottle" style="border-left-color:var(--${bn.cat.key})">
+    <div class="tagline">Schlechtester Wert – dein Flaschenhals</div>
+    <div class="head">
+      <span class="n">${m.name}</span>
+      <span class="v" style="color:var(--${bn.cat.key})">${fmt(bn.v, m.unit)}</span>
+      <span class="pill c-${bn.cat.key}">${bn.cat.label}</span>
+    </div>
+    <div class="blk"><div class="t">Was dieser Wert bewirkt</div><p>${m.impact}</p></div>
+    <div class="blk"><div class="t">Realistischer Zielwert</div><div class="target">${m.goalTxt}</div></div>`;
+  if(m.steps && m.steps.length){
+    h += `<div class="blk"><div class="t">So kommst du dahin</div><ul class="steps">${
+      m.steps.map(s=>`<li>${s}</li>`).join('')}</ul></div>`;
+  }
+  h += `</div>`;
+
+  /* Rangliste */
+  h += `<div class="blk" style="margin-top:20px"><div class="t">Alle Werte im Vergleich (schlechtester zuerst)</div>
+    <div class="rank">`;
+  E.scored.forEach((x,i) => {
+    h += `<div class="rk">
+      <div class="l"><span class="idx">${i+1}.</span>${x.m.name}${x.m.primary?'':' <span class="muted" style="font-size:11px;font-weight:400">· Kontext</span>'}</div>
+      <div class="r"><span class="v">${fmt(x.v, x.m.unit)}</span><span class="pill c-${x.cat.key}">${x.cat.label}</span></div>
+      <div class="bar"><i class="b-${x.cat.key}" style="width:${Math.max(2,Math.round(x.score))}%"></i></div>
+      <div class="aff">wirkt auf: ${x.m.affects}</div>
+    </div>`;
+  });
+  h += `</div></div>`;
+
+  /* Diagnose */
+  const notes = diagnose(E);
+  if(notes.length){
+    h += `<div class="blk" style="margin-top:20px"><div class="t">Diagnose &amp; Zusammenhänge</div>
+      <div class="notes">${notes.map(n=>`<div class="note ${n.lvl}">
+        <span class="ic">${n.lvl==='err'?'⛔':n.lvl==='warn'?'⚠️':'💡'}</span>
+        <div><b>${n.title}</b><p>${n.text}</p></div></div>`).join('')}</div></div>`;
+  }
+
+  /* Speichern */
+  h += `<div class="btnrow">
+      <button type="button" class="btn pri" id="btnSave">Als Position speichern</button>
+    </div></div>`;
+
+  $('#result').innerHTML = h;
+  $('#btnSave').addEventListener('click', savePos);
+}
+
+/* Regelbasierte Diagnose der Zusammenhänge */
+function diagnose(E){
+  const g = k => E.scored.find(x => x.key === k);
+  const r = E.raw, out = [];
+  const isNR = tech === 'sa';
+  const rsrp = isNR ? g('nr_rsrp') : g('rsrp');
+  const sinr = isNR ? g('nr_sinr') : g('sinr');
+  const rq   = g('rsrq') || g('nr_rsrq');
+
+  if(rsrp && sinr){
+    if(rsrp.score >= 60 && sinr.score < 45){
+      out.push({lvl:'warn', title:'Starkes, aber gestörtes Signal',
+        text:'Der Pegel ist in Ordnung, die Signalqualität nicht. Das ist typisch für Störungen oder überlappende Nachbarzellen – nicht für zu wenig Empfang. Mehr Antennengewinn hilft hier kaum; was hilft, ist eine schmalere Richtantenne und Feinausrichtung in 5–10°-Schritten, um die Störer auszublenden.'});
+    }
+    if(rsrp.score < 45 && sinr.score >= 65){
+      out.push({lvl:'info', title:'Sauberes, aber schwaches Signal',
+        text:'Die Qualität stimmt, es fehlt nur an Pegel. Das ist der dankbarste Fall: mehr Höhe, mehr Antennengewinn oder kürzere Kabel wirken hier direkt. Jedes gewonnene dB landet fast vollständig im Ergebnis.'});
+    }
+    if(rsrp.score < 45 && sinr.score < 45){
+      out.push({lvl:'err', title:'Pegel und Qualität beide schlecht',
+        text:'Du bist vermutlich zu weit von der Zelle entfernt oder hast massive Abschattung. Prüfe zuerst, wo der nächste Mast steht, und arbeite an Höhe und freier Sichtlinie – Feinausrichtung allein reicht in dieser Lage nicht.'});
+    }
+  }
+
+  if(rq && sinr && rq.score < 45 && sinr.score >= 60){
+    out.push({lvl:'info', title:'Zelle vermutlich ausgelastet',
+      text:'RSRQ ist schlecht, obwohl der SINR passt. Das deutet auf eine volle Zelle hin, nicht auf einen Ausrichtungsfehler. Miss zu einer ruhigen Tageszeit erneut: bleibt der Wert dann gut, ist es reine Auslastung – dagegen hilft nur ein anderes Band oder eine andere Zelle.'});
+  }
+
+  /* RSSI-zu-RSRP-Abstand */
+  if(r.rssi !== undefined && r.rsrp !== undefined){
+    const rb = {'1.4':6,'3':15,'5':25,'10':50,'15':75,'20':100}[r.bw];
+    const d = r.rssi - r.rsrp;
+    if(rb){
+      const exp = 10*Math.log10(12*rb);
+      if(d > exp + 6){
+        out.push({lvl:'warn', title:`Hoher Störanteil im Kanal (${d.toFixed(0)} dB statt ~${exp.toFixed(0)} dB)`,
+          text:'Der Abstand zwischen RSSI und RSRP ist größer, als er bei dieser Bandbreite sein sollte. Ein großer Teil der empfangenen Leistung ist also nicht dein Nutzsignal, sondern Nachbarzellen, andere Nutzer oder Störer. Eine Antenne mit engerem Öffnungswinkel und saubere Ausrichtung bringen hier am meisten.'});
+      } else if(d < exp - 6){
+        out.push({lvl:'info', title:'RSSI und RSRP passen rechnerisch nicht zusammen',
+          text:'Der Abstand ist kleiner als erwartet. Meist stimmt die eingetragene Bandbreite nicht, oder die Werte stammen aus unterschiedlichen Messzeitpunkten. Lies beide Werte gleichzeitig ab.'});
+      }
+    } else if(d > 36){
+      out.push({lvl:'warn', title:'Auffällig großer Abstand zwischen RSSI und RSRP',
+        text:'Über 36 dB Differenz deuten auf viel Fremdleistung im Kanal hin. Trage die Kanalbandbreite ein, damit die App das genauer prüfen kann.'});
+    }
+  }
+
+  if(r.rssi !== undefined && r.rssi > -40){
+    out.push({lvl:'warn', title:'Empfänger könnte übersteuern',
+      text:'Ein RSSI über -40 dBm heißt: du stehst sehr nah am Mast oder hast zu viel Antennengewinn. Der Empfänger kann dabei in die Sättigung gehen, was die Datenrate trotz Top-Pegel einbrechen lässt. Weniger Gewinn oder ein Dämpfungsglied kann hier paradoxerweise schneller machen.'});
+  }
+
+  if(r.txpwr !== undefined && r.txpwr >= 20){
+    out.push({lvl:'err', title:'Router am Uplink-Limit',
+      text:'Deine Sendeleistung liegt am Maximum. Die Zelle hört dich schlecht – Uploads brechen ein, der Ping steigt und schwankt, und bei jeder kleinen Verschlechterung droht ein Abbruch. Das ist unabhängig davon, wie gut der Downlink aussieht, und der stärkste Hinweis darauf, dass die Antenne verbessert werden muss.'});
+  }
+
+  if(r.rsrp1 !== undefined && r.rsrp !== undefined){
+    const d = Math.abs(r.rsrp1 - r.rsrp);
+    if(d > 6){
+      out.push({lvl:'warn', title:`MIMO-Pfade unterschiedlich stark (${d.toFixed(0)} dB Differenz)`,
+        text:'Die beiden Antennenpfade empfangen zu ungleich – MIMO kann so nicht sauber arbeiten und du verlierst einen erheblichen Teil der möglichen Datenrate. Prüfe Stecker und Kabel des schwächeren Pfads, die Polarisation beider Antennen und ob eine davon abgeschattet montiert ist.'});
+    } else {
+      out.push({lvl:'info', title:'MIMO-Pfade sind gut ausbalanciert',
+        text:'Beide Antennen empfangen annähernd gleich stark – so wie es sein soll. MIMO kann hier seine volle Wirkung entfalten.'});
+    }
+  }
+
+  if(r.ta !== undefined && r.ta > 0){
+    const km = (r.ta*78/1000);
+    out.push({lvl:'info', title:`Entfernung zur Zelle: grob ${km.toFixed(1)} km`,
+      text: km > 8
+        ? 'Das ist eine große Entfernung. Erwarte eine höhere Grundlatenz und einen dauerhaft hohen Uplink-Bedarf. Prüfe, ob eine näher gelegene Zelle in Reichweite ist – manchmal liegt sie in einer ganz anderen Richtung als vermutet.'
+        : 'Plausible Entfernung. Achte darauf, ob dieser Wert nach dem Drehen der Antenne springt – dann hast du eine andere Zelle erwischt und vergleichst nicht mehr dieselbe Verbindung.'});
+  }
+
+  if(r.ping !== undefined){
+    const bad = tech === 'sa' ? 40 : 60;
+    if(r.ping > bad && sinr && sinr.score >= 65){
+      out.push({lvl:'info', title:'Ping höher als von den Funkwerten erwartet',
+        text:'Die Funkstrecke sieht gut aus, der Ping nicht. Das spricht für Zellauslastung, das Transportnetz des Anbieters oder CGNAT – Dinge, die du mit der Antenne nicht beeinflusst. Zum Vergleich noch einmal spät abends oder früh morgens messen.'});
+    }
+  }
+
+  if(tech === 'nsa'){
+    const l = g('sinr'), n = g('nr_sinr');
+    if(l && n && l.score < 45 && n.score >= 65){
+      out.push({lvl:'info', title:'LTE-Anker bremst dein 5G',
+        text:'Bei 5G NSA läuft die Steuerung weiterhin über LTE. Ein schwacher LTE-Anker begrenzt deshalb Latenz und Stabilität, auch wenn die NR-Werte glänzen. Richte die Antenne so aus, dass beide Technologien brauchbare Werte bekommen – ein Kompromiss ist hier meist besser als ein Optimum auf einer Seite.'});
+    }
+  }
+
+  return out;
+}
+
+/* =====================================================================
+   Erklärungen & Regeln
+   ===================================================================== */
+function renderExplain(){
+  const groups = TECH[tech].groups;
+  let h = '';
+  groups.forEach(g => {
+    h += `<div class="grp-title">${g === 'Kontext' ? 'Zusatzangaben' : g}</div>`;
+    Object.keys(M).filter(k => M[k].group === g).forEach(k => {
+      const m = M[k];
+      h += `<details class="acc"><summary>${m.name}<span class="abbr">${m.full}</span><span class="ar">›</span></summary>
+        <div class="body">
+          <p>${m.explain}</p>
+          ${m.ranges ? `<div class="scale">${m.ranges.map(r=>
+            `<div class="c-${r[2]}">${r[1]}<span>${r[0]} ${m.unit}</span></div>`).join('')}</div>` : ''}
+          <p><b>Wirkt sich aus auf:</b> ${m.affects}</p>
+          <p>${m.impact}</p>
+          <p><b>Zielwert –</b> ${m.goalTxt}</p>
+        </div></details>`;
+    });
+  });
+  $('#explain').innerHTML = h;
+}
+
+function renderRules(){
+  $('#rules').innerHTML = RULES.map(r =>
+    `<details class="acc"><summary>${r[0]}<span class="ar">›</span></summary>
+     <div class="body"><p>${r[1]}</p></div></details>`).join('');
+}
+
+/* =====================================================================
+   Standort (GPS) & Kompass
+   ===================================================================== */
+const DIRS = ['N','NNO','NO','ONO','O','OSO','SO','SSO','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const dirName = d => DIRS[Math.round(((d%360)+360)%360 / 22.5) % 16];
+
+let geo = null;           // {lat, lon, acc, alt, ts}
+let liveHead = null;      // laufender Kompasswert
+let headAbs = true;       // liefert das Gerät echte Nordrichtung?
+let fixedHead = null;     // per Button eingefrorener Wert
+let watchId = null, compassOn = false, geoTimer = null;
+
+function renderRose(){
+  const manual = parseFloat($('#i_mhead').value);
+  const shown = fixedHead != null ? fixedHead
+              : liveHead != null ? liveHead
+              : !isNaN(manual) ? manual : null;
+  const ghost = (!isNaN(manual) && Math.round(manual) !== Math.round(shown ?? NaN)) ? manual : null;
+  const ticks = [];
+  for(let a=0; a<360; a+=15){
+    const long = a % 90 === 0, r1 = long ? 40 : 45;
+    const rad = (a-90)*Math.PI/180;
+    ticks.push(`<line x1="${60+r1*Math.cos(rad)}" y1="${60+r1*Math.sin(rad)}"
+      x2="${60+50*Math.cos(rad)}" y2="${60+50*Math.sin(rad)}"
+      stroke="${long?'#4a5766':'#2c3743'}" stroke-width="${long?2:1}"/>`);
+  }
+  const lbl = (t,x,y,c) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central"
+      font-size="11" font-weight="700" fill="${c}">${t}</text>`;
+  const nCol = (fixedHead != null || liveHead != null) ? 'var(--acc)' : 'var(--ok)';
+  const needle = shown == null ? '' : `
+    <g transform="rotate(${shown} 60 60)">
+      <polygon points="60,12 66,58 60,52 54,58" fill="${nCol}"/>
+      <polygon points="60,108 66,62 60,68 54,62" fill="#3d4854"/>
+    </g>`;
+  const gh = ghost == null ? '' : `
+    <g transform="rotate(${ghost} 60 60)">
+      <line x1="60" y1="20" x2="60" y2="42" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="3 3"/>
+    </g>`;
+
+  $('#rose').innerHTML = `<svg viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="52" fill="#12181f" stroke="var(--line)" stroke-width="1"/>
+      ${ticks.join('')}
+      ${lbl('N',60,26,'#e5484d')}${lbl('O',94,60,'var(--tx3)')}
+      ${lbl('S',60,94,'var(--tx3)')}${lbl('W',26,60,'var(--tx3)')}
+      ${gh}${needle}
+      <circle cx="60" cy="60" r="4" fill="var(--tx2)"/>
+    </svg>
+    <div class="rd" style="${shown==null?'':'opacity:0'}">
+      ${shown==null?'<span style="font-size:11px;color:var(--tx3);line-height:1.4">Kompass<br>nicht aktiv</span>':''}
+    </div>`;
+}
+
+function updateGeoUI(){
+  const shown = fixedHead != null ? fixedHead : liveHead;
+  const manual = parseFloat($('#i_mhead').value);
+
+  let ht = '–';
+  if(shown != null){
+    ht = `${Math.round(shown)}° ${dirName(shown)}`;
+    if(fixedHead != null) ht = 'übernommen: ' + ht;
+    else ht = '<span class="live"></span>' + ht;
+  } else if(!isNaN(manual)){
+    ht = `${Math.round(manual)}° ${dirName(manual)} <span class="muted" style="font-weight:400">(manuell)</span>`;
+  }
+  $('#kvHead').innerHTML = ht;
+
+  if(geo){
+    const c = `${geo.lat.toFixed(5)}, ${geo.lon.toFixed(5)}`;
+    $('#kvPos').innerHTML = `<a href="https://www.openstreetmap.org/?mlat=${geo.lat}&mlon=${geo.lon}#map=18/${geo.lat}/${geo.lon}"
+       target="_blank" rel="noopener">${c}</a>`;
+    $('#kvAcc').textContent = geo.acc != null ? '±' + Math.round(geo.acc) + ' m' : '–';
+    $('#kvAlt').textContent = geo.alt != null ? Math.round(geo.alt) + ' m ü. NN' : '–';
+  } else {
+    $('#kvPos').textContent = '–'; $('#kvAcc').textContent = '–'; $('#kvAlt').textContent = '–';
+  }
+
+  $('#btnFix').textContent = fixedHead != null ? 'Richtung freigeben' : 'Richtung übernehmen';
+  $('#btnFix').disabled = liveHead == null && fixedHead == null;
+  $('#btnFix').style.opacity = $('#btnFix').disabled ? .45 : 1;
+  $('#btnComp').textContent = compassOn ? 'Kompass stoppen' : 'Kompass starten';
+  $('#btnGeo').textContent = watchId != null ? 'Suche läuft …' : (geo ? 'Standort neu messen' : 'Standort ermitteln');
+
+  renderRose();
+  renderGeoNote();
+}
+
+function renderGeoNote(){
+  const n = [];
+  if(!window.isSecureContext){
+    n.push('⚠️ GPS und Kompass funktionieren nur, wenn die App über <b>https</b> oder <b>localhost</b> geöffnet wird. Beim direkten Öffnen der Datei blockiert der Browser beide. Nutze so lange die manuelle Eingabe unten – oder lege die App auf einen https-Speicherort (siehe README).');
+  }
+  if(compassOn && !headAbs){
+    n.push('⚠️ Dein Gerät liefert nur eine <b>relative</b> Drehung ohne Nordbezug. Der Wert taugt dann zum Vergleich zweier Ausrichtungen, nicht als echte Himmelsrichtung. Leg das Handy flach hin und beschreibe eine Acht in der Luft, um den Magnetsensor zu kalibrieren.');
+  }
+  if(compassOn){
+    n.push('Halte das Handy <b>flach</b> und in Verlängerung der Antenne. Metall, Magnete in Handyhüllen und Blechdächer verfälschen den Kompass um mehrere Grad – im Zweifel ein paar Schritte weggehen und dort ablesen.');
+  }
+  if(geo && geo.acc != null && geo.acc > 30){
+    n.push('⚠️ Die Positionsgenauigkeit ist mit ±' + Math.round(geo.acc) + ' m grob. Kurz nach draußen gehen und erneut messen, sonst liegen deine gespeicherten Positionen weiter auseinander als die tatsächlichen Standorte.');
+  }
+  $('#geoNote').innerHTML = n.map(x => '<p style="margin:0 0 7px">'+x+'</p>').join('');
+}
+
+function startGeo(){
+  if(!navigator.geolocation){ toast('Gerät liefert keine Standortdaten'); return; }
+  if(watchId != null) return;
+  toast('Standort wird gesucht …');
+  watchId = navigator.geolocation.watchPosition(
+    p => {
+      const c = p.coords;
+      // nur übernehmen, wenn genauer als die bisherige Messung
+      if(!geo || geo.acc == null || c.accuracy <= geo.acc){
+        geo = {lat:c.latitude, lon:c.longitude, acc:c.accuracy,
+               alt:(c.altitude != null && !isNaN(c.altitude)) ? c.altitude : null, ts:Date.now()};
+      }
+      updateGeoUI();
+      if(c.accuracy <= 10) stopGeo(true);
+    },
+    err => {
+      stopGeo(false);
+      toast(err.code === 1 ? 'Standortzugriff abgelehnt' : 'Standort nicht ermittelbar');
+    },
+    {enableHighAccuracy:true, timeout:20000, maximumAge:0}
+  );
+  clearTimeout(geoTimer);
+  geoTimer = setTimeout(() => stopGeo(true), 25000);
+  updateGeoUI();
+}
+function stopGeo(ok){
+  if(watchId != null){ navigator.geolocation.clearWatch(watchId); watchId = null; }
+  clearTimeout(geoTimer);
+  if(ok && geo) toast('Position übernommen (±' + Math.round(geo.acc) + ' m)');
+  updateGeoUI();
+}
+
+function headingFrom(e){
+  if(typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)){
+    headAbs = true; return e.webkitCompassHeading;           // iOS: bereits echte Nordrichtung
+  }
+  if(typeof e.alpha === 'number' && !isNaN(e.alpha)){
+    if(e.absolute === true) headAbs = true;
+    return (360 - e.alpha) % 360;
+  }
+  return null;
+}
+function onOrient(e){
+  if(e.type === 'deviceorientation' && headAbs && e.absolute !== true &&
+     typeof e.webkitCompassHeading !== 'number') return;      // absoluten Kanal bevorzugen
+  const h = headingFrom(e);
+  if(h == null) return;
+  liveHead = h;
+  if(fixedHead == null) updateGeoUI();
+}
+async function startCompass(){
+  if(compassOn){ stopCompass(); return; }
+  const D = window.DeviceOrientationEvent;
+  if(!D){ toast('Gerät hat keinen Kompass'); return; }
+  if(typeof D.requestPermission === 'function'){        // iOS 13+
+    try{
+      const r = await D.requestPermission();
+      if(r !== 'granted'){ toast('Kompasszugriff abgelehnt'); return; }
+    }catch{ toast('Kompass konnte nicht gestartet werden'); return; }
+  }
+  headAbs = 'ondeviceorientationabsolute' in window;
+  window.addEventListener('deviceorientationabsolute', onOrient, true);
+  window.addEventListener('deviceorientation', onOrient, true);
+  compassOn = true;
+  updateGeoUI();
+  setTimeout(() => {
+    if(compassOn && liveHead == null){
+      toast('Keine Kompassdaten – Gerät hat evtl. keinen Magnetsensor');
+    }
+  }, 2500);
+}
+function stopCompass(){
+  window.removeEventListener('deviceorientationabsolute', onOrient, true);
+  window.removeEventListener('deviceorientation', onOrient, true);
+  compassOn = false; liveHead = null;
+  updateGeoUI();
+}
+
+/* Distanz zwischen zwei Koordinaten in Metern */
+function distM(a, b){
+  const R = 6371000, t = Math.PI/180;
+  const dLa = (b.lat-a.lat)*t, dLo = (b.lon-a.lon)*t;
+  const s = Math.sin(dLa/2)**2 + Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+const distTxt = m => m < 1000 ? Math.round(m) + ' m' : (m/1000).toFixed(m<10000?2:1) + ' km';
+
+/* aktuell gültige Ausrichtung (Kompass hat Vorrang vor manueller Eingabe) */
+function currentHeading(){
+  if(fixedHead != null) return {deg:fixedHead, src:'kompass'};
+  const m = parseFloat($('#i_mhead').value);
+  if(!isNaN(m)) return {deg:((m%360)+360)%360, src:'manuell'};
+  if(liveHead != null) return {deg:liveHead, src:'kompass'};
+  return null;
+}
+
+$('#btnGeo').addEventListener('click', () => watchId != null ? stopGeo(true) : startGeo());
+$('#btnComp').addEventListener('click', startCompass);
+$('#btnFix').addEventListener('click', () => {
+  if(fixedHead != null){ fixedHead = null; toast('Richtung wieder freigegeben'); }
+  else if(liveHead != null){
+    fixedHead = liveHead;
+    $('#i_mhead').value = Math.round(fixedHead);
+    toast('Richtung übernommen: ' + Math.round(fixedHead) + '° ' + dirName(fixedHead));
+  }
+  updateGeoUI();
+});
+$('#btnGeoReset').addEventListener('click', () => {
+  stopGeo(false); stopCompass();
+  geo = null; fixedHead = null; liveHead = null;
+  $('#i_mhead').value = ''; $('#i_mtilt').value = ''; $('#i_mnote').value = '';
+  updateGeoUI(); toast('Standort und Ausrichtung zurückgesetzt');
+});
+$('#i_mhead').addEventListener('input', () => {
+  const v = parseFloat($('#i_mhead').value), p = $('#p_mhead');
+  if(isNaN(v)){ p.style.display = 'none'; }
+  else { p.style.display = ''; p.textContent = dirName(v); }
+  $('#i_mhead').closest('.f').classList.toggle('filled', $('#i_mhead').value !== '');
+  updateGeoUI();
+});
+['#i_mtilt','#i_mnote'].forEach(s => $(s).addEventListener('input', () => {
+  $(s).closest('.f').classList.toggle('filled', $(s).value !== '');
+}));
+
+/* =====================================================================
+   Verlauf
+   ===================================================================== */
+function savePos(){
+  if(!lastEval) return;
+  const name = prompt('Name für diese Position:', 'Position ' + (loadHist().length + 1));
+  if(name === null) return;
+  const h = loadHist();
+  const hd = currentHeading();
+  const tilt = parseFloat($('#i_mtilt').value);
+  h.unshift({
+    id: Date.now(),
+    name: name.trim() || ('Position ' + (h.length+1)),
+    tech: lastEval.tech,
+    ts: lastEval.ts,
+    overall: lastEval.overall,
+    raw: lastEval.raw,
+    bn: lastEval.bottleneck.m.name,
+    geo: geo ? {lat:geo.lat, lon:geo.lon, acc:geo.acc, alt:geo.alt} : null,
+    head: hd ? {deg:Math.round(hd.deg), src:hd.src} : null,
+    tilt: isNaN(tilt) ? null : tilt,
+    note: $('#i_mnote').value.trim() || null
+  });
+  saveHist(h);
+  renderHist();
+  toast('Gespeichert: ' + (name.trim() || 'Position'));
+}
+
+function renderHist(){
+  const h = loadHist();
+  const box = $('#histList');
+  if(!h.length){
+    box.innerHTML = `<div class="empty"><span class="ic">📍</span>
+      Noch keine Positionen gespeichert.<br>Werte auswerten und dort auf „Als Position speichern“ tippen.</div>`;
+    return;
+  }
+  const best = Math.max(...h.map(e => e.overall));
+  box.innerHTML = h.map(e => {
+    const c = catOf(e.overall);
+    const d = new Date(e.ts);
+    const keys = ['rsrp','rsrq','sinr','rssi','nr_rsrp','nr_rsrq','nr_sinr','txpwr','cqi'];
+    const vals = keys.filter(k => e.raw[k] !== undefined)
+      .map(k => `<span>${M[k].name} ${fmt(e.raw[k], M[k].unit)}</span>`).join('');
+
+    /* Standort- und Ausrichtungszeile */
+    const geoBits = [];
+    if(e.head) geoBits.push(`<span>🧭 ${e.head.deg}° ${dirName(e.head.deg)}${e.head.src==='manuell'?' (man.)':''}</span>`);
+    if(e.tilt != null) geoBits.push(`<span>↗ ${e.tilt}° Neigung</span>`);
+    if(e.geo){
+      geoBits.push(`<span>📍 <a href="https://www.openstreetmap.org/?mlat=${e.geo.lat}&mlon=${e.geo.lon}#map=18/${e.geo.lat}/${e.geo.lon}"
+        target="_blank" rel="noopener" style="color:var(--acc);text-decoration:none">${e.geo.lat.toFixed(5)}, ${e.geo.lon.toFixed(5)}</a></span>`);
+      if(geo){
+        const dm = distM(geo, e.geo);
+        geoBits.push(`<span>${dm < 15 ? 'du stehst hier' : distTxt(dm) + ' von hier'}</span>`);
+      }
+    }
+
+    return `<div class="he${e.overall===best?' best':''}">
+      <div class="top">
+        <span class="nm">${e.overall===best?'<span class="crown">👑</span> ':''}${esc(e.name)}</span>
+        <span class="sc" style="color:var(--${c.key})">${e.overall}</span>
+        <span class="pill c-${c.key}">${c.label}</span>
+      </div>
+      <div class="meta">${TECH[e.tech].label} · ${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} · Flaschenhals: ${e.bn}</div>
+      <div class="vals">${vals}</div>
+      ${geoBits.length ? `<div class="vals" style="margin-top:5px">${geoBits.join('')}</div>` : ''}
+      ${e.note ? `<div class="meta" style="margin:6px 0 0">📝 ${esc(e.note)}</div>` : ''}
+      <div class="acts">
+        <button class="btn sm" data-load="${e.id}">Werte laden</button>
+        <button class="btn sm danger" data-del="${e.id}">Löschen</button>
+      </div></div>`;
+  }).join('');
+
+  $$('[data-del]', box).forEach(b => b.addEventListener('click', () => {
+    saveHist(loadHist().filter(x => x.id != b.dataset.del));
+    renderHist(); toast('Gelöscht');
+  }));
+  $$('[data-load]', box).forEach(b => b.addEventListener('click', () => {
+    const e = loadHist().find(x => x.id == b.dataset.load);
+    if(!e) return;
+    tech = e.tech;
+    $$('#techSeg button').forEach(x => x.classList.toggle('on', x.dataset.tech === tech));
+    buildForm(); renderExplain();
+    Object.keys(e.raw).forEach(k => { const el = $('#i_'+k); if(el){ el.value = e.raw[k]; livePill(k); } });
+    /* Standort & Ausrichtung mit wiederherstellen */
+    fixedHead = (e.head && e.head.src === 'kompass') ? e.head.deg : null;
+    $('#i_mhead').value = e.head ? e.head.deg : '';
+    $('#i_mtilt').value = e.tilt != null ? e.tilt : '';
+    $('#i_mnote').value = e.note || '';
+    if(e.geo) geo = {lat:e.geo.lat, lon:e.geo.lon, acc:e.geo.acc, alt:e.geo.alt, ts:e.ts};
+    $('#i_mhead').dispatchEvent(new Event('input'));
+    ['#i_mtilt','#i_mnote'].forEach(s => $(s).dispatchEvent(new Event('input')));
+    switchTab('mess'); evaluate();
+    toast('Geladen: ' + e.name);
+  }));
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* =====================================================================
+   Tabs & Events
+   ===================================================================== */
+function switchTab(t){
+  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#tab-mess').classList.toggle('hidden', t !== 'mess');
+  $('#tab-hist').classList.toggle('hidden', t !== 'hist');
+  window.scrollTo({top:0});
+}
+
+$$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+$$('#techSeg button').forEach(b => b.addEventListener('click', () => {
+  $$('#techSeg button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  tech = b.dataset.tech;
+  buildForm(); renderExplain();
+  $('#result').innerHTML = ''; lastEval = null;
+}));
+
+$('#btnEval').addEventListener('click', evaluate);
+$('#btnClear').addEventListener('click', () => {
+  $$('#form input, #form select').forEach(el => { el.value = ''; livePill(el.id.slice(2)); });
+  $('#result').innerHTML = ''; lastEval = null;
+});
+
+$('#btnExport').addEventListener('click', () => {
+  const h = loadHist();
+  if(!h.length){ toast('Nichts zu exportieren'); return; }
+  const blob = new Blob([JSON.stringify(h, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'signaltuner-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); URL.revokeObjectURL(a.href);
+});
+$('#btnImport').addEventListener('click', () => $('#fileIn').click());
+$('#fileIn').addEventListener('change', ev => {
+  const f = ev.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      if(!Array.isArray(d)) throw 0;
+      const cur = loadHist(), ids = new Set(cur.map(x=>x.id));
+      const add = d.filter(x => x && x.id && !ids.has(x.id) && TECH[x.tech]);
+      saveHist([...add, ...cur].sort((a,b)=>b.ts-a.ts));
+      renderHist(); toast(add.length + ' Messungen importiert');
+    }catch{ toast('Datei konnte nicht gelesen werden'); }
+  };
+  r.readAsText(f); ev.target.value = '';
+});
+$('#btnWipe').addEventListener('click', () => {
+  if(!loadHist().length) return;
+  if(confirm('Wirklich alle gespeicherten Positionen löschen?')){
+    saveHist([]); renderHist(); toast('Alle Positionen gelöscht');
+  }
+});
+
+/* Start */
+buildForm();
+renderExplain();
+renderRules();
+updateGeoUI();
+renderHist();
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

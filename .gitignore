@@ -1,0 +1,12 @@
+# Windows / OneDrive
+desktop.ini
+Thumbs.db
+*.tmp
+~$*
+
+# Editor
+.vscode/
+.idea/
+
+# lokale Claude-Code-Einstellungen (geraetespezifisch)
+.claude/settings.local.json
