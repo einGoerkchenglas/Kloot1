@@ -2,7 +2,7 @@
    Wirkt nur, wenn die Seite über http(s) ausgeliefert wird – nicht bei file://
    Version bei Änderungen hochzählen, damit der Cache erneuert wird. */
 const CACHE = 'signaltuner-v1';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'masten.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -15,14 +15,31 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== TILES).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-/* Network-first: online immer die aktuelle Version, offline aus dem Cache. */
+const TILES = 'signaltuner-tiles-v1';
+const isTile = u => u.hostname.endsWith('wien.gv.at');
+
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+
+  /* Kartenkacheln: cache-first. Sie aendern sich praktisch nie, und einmal
+     angesehene Gebiete bleiben so offline verfuegbar. */
+  if (isTile(url)) {
+    e.respondWith(
+      caches.match(e.request).then(hit => hit || fetch(e.request).then(r => {
+        if (r.ok) { const copy = r.clone(); caches.open(TILES).then(c => c.put(e.request, copy)).catch(() => {}); }
+        return r;
+      }))
+    );
+    return;
+  }
+
+  /* App selbst: network-first, damit Aenderungen sofort ankommen. */
   e.respondWith(
     fetch(e.request)
       .then(r => {

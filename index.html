@@ -200,6 +200,74 @@ ul.steps li{font-size:13.5px;line-height:1.6;color:var(--tx2);margin-bottom:3px}
   animation:pulse 1.4s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 
+/* Karte */
+.mapbox{position:relative;width:100%;height:420px;border-radius:12px;overflow:hidden;
+  background:#1a222c;border:1px solid var(--line);touch-action:none;cursor:grab;user-select:none}
+.mapbox.drag{cursor:grabbing}
+.mapbox.place{cursor:crosshair}
+#tiles{position:absolute;inset:0}
+#tiles img{position:absolute;width:256px;height:256px;pointer-events:none;display:block}
+#ovl{position:absolute;inset:0;pointer-events:none}
+.mapctl{position:absolute;right:9px;top:9px;display:flex;flex-direction:column;gap:5px;z-index:3}
+.mapctl button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line2);
+  background:rgba(22,29,38,.94);color:var(--tx);font-size:17px;font-weight:700;cursor:pointer;
+  display:grid;place-items:center;font-family:inherit;padding:0}
+.mapctl button:hover{border-color:#5a6775}
+.mapctl button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.maplyr{position:absolute;left:9px;top:9px;z-index:3;display:flex;gap:3px;
+  background:rgba(22,29,38,.94);border:1px solid var(--line2);border-radius:9px;padding:3px}
+.maplyr button{border:0;background:none;color:var(--tx2);font:inherit;font-size:12px;font-weight:600;
+  padding:6px 10px;border-radius:7px;cursor:pointer}
+.maplyr button.on{background:var(--acc2);color:#fff}
+.mapatt{position:absolute;right:6px;bottom:4px;z-index:3;font-size:10px;color:#c8d2dc;
+  background:rgba(13,17,23,.7);padding:2px 6px;border-radius:5px}
+.mapatt a{color:#c8d2dc}
+.maphint{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:3;
+  background:rgba(31,111,235,.95);color:#fff;font-size:12.5px;font-weight:600;
+  padding:8px 14px;border-radius:9px;text-align:center;max-width:88%}
+
+.skzoom{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:3;
+  background:rgba(13,17,23,.85);color:var(--tx2);font-size:11.5px;padding:5px 11px;border-radius:7px}
+.skfilter{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.skfilter label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--tx2);cursor:pointer;font-weight:550}
+.skfilter input{width:16px;height:16px;accent-color:var(--acc2);margin:0}
+.skfilter .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.d-mob{background:#ff8f3a} .d-rund{background:#b07cff} .d-mess{background:#8a95a1}
+
+/* Senderliste */
+.near{display:flex;flex-direction:column;gap:2px}
+.nr{display:flex;align-items:center;gap:11px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.nr:last-child{border-bottom:0}
+.nr.on{background:rgba(59,157,255,.08)}
+.nr .ic{width:11px;height:11px;border-radius:50%;flex:0 0 11px}
+.nr .bd{flex:1;min-width:0}
+.nr .t1{font-size:14px;font-weight:600}
+.nr .t2{font-size:11.5px;color:var(--tx3);font-variant-numeric:tabular-nums;margin-top:1px}
+.nr .rt{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.nr .rt span{display:block;font-size:11px;color:var(--tx3);font-weight:500}
+
+/* Peilung */
+.aim{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:12px}
+.aim .c{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;text-align:center}
+.aim .c .lb{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);font-weight:650}
+.aim .c .vl{font-size:20px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.15}
+.aim .c .sm{font-size:11px;color:var(--tx3);margin-top:2px}
+.turn{margin-top:12px;border-radius:11px;padding:13px 15px;text-align:center;font-size:16px;font-weight:700;
+  background:rgba(59,157,255,.13);border:1px solid rgba(59,157,255,.35);color:#87c4ff}
+.turn.ok{background:rgba(46,168,82,.14);border-color:rgba(46,168,82,.4);color:#57d17c}
+.turn .s{display:block;font-size:12px;font-weight:500;color:var(--tx3);margin-top:4px}
+
+/* Mastliste */
+.masts{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.mst{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);
+  border-radius:11px;padding:10px 12px}
+.mst.on{border-color:var(--acc)}
+.mst .bd{flex:1;min-width:0}
+.mst .nm{font-weight:650;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mst .mt{font-size:11.5px;color:var(--tx3);font-variant-numeric:tabular-nums;margin-top:2px}
+.mst .x{border:0;background:none;color:var(--tx3);font-size:17px;cursor:pointer;padding:2px 6px;font-family:inherit}
+.mst .x:hover{color:#ff8a8d}
+
 /* Verlauf */
 .hist{display:flex;flex-direction:column;gap:8px}
 .he{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:12px 13px}
@@ -239,6 +307,7 @@ footer{text-align:center;font-size:11.5px;color:var(--tx3);padding:26px 14px 10p
     </div>
     <nav class="tabs">
       <button class="tab on" data-tab="mess">Messung &amp; Auswertung</button>
+      <button class="tab" data-tab="map">Karte &amp; Masten</button>
       <button class="tab" data-tab="hist">Verlauf &amp; Positionen</button>
     </nav>
   </div>
@@ -355,6 +424,66 @@ footer{text-align:center;font-size:11.5px;color:var(--tx3);padding:26px 14px 10p
 
 </section>
 
+<!-- ============ TAB: KARTE ============ -->
+<section id="tab-map" class="hidden">
+
+  <div class="card">
+    <h2>Karte</h2>
+    <p class="sub">Amtliche Karte von basemap.at – dieselbe Grundlage, die auch der Senderkataster verwendet. Der blaue Strahl zeigt, wohin deine Antenne gerade ausgerichtet ist.</p>
+
+    <div class="mapbox" id="mapbox">
+      <div id="tiles"></div>
+      <svg id="ovl"></svg>
+      <div class="maplyr">
+        <button data-lyr="karte" class="on">Karte</button>
+        <button data-lyr="luft">Luftbild</button>
+      </div>
+      <div class="skzoom hidden" id="skZoom">Zum Anzeigen der Sender weiter hineinzoomen</div>
+      <div class="mapctl">
+        <button id="mZin" title="Hineinzoomen">+</button>
+        <button id="mZout" title="Herauszoomen">−</button>
+        <button id="mLoc" title="Auf meinen Standort zentrieren">◎</button>
+        <button id="mAdd" title="Mast setzen">📍</button>
+      </div>
+      <div class="mapatt">© <a href="https://basemap.at" target="_blank" rel="noopener">basemap.at</a></div>
+      <div class="maphint hidden" id="mapHint"></div>
+    </div>
+
+    <div class="skfilter" id="skFilter">
+      <label><input type="checkbox" id="f_mobilfunk" checked><span class="dot d-mob"></span>Mobilfunk</label>
+      <label><input type="checkbox" id="f_rundfunk"><span class="dot d-rund"></span>Rundfunk</label>
+      <label><input type="checkbox" id="f_messpunkt"><span class="dot d-mess"></span>Messpunkte</label>
+    </div>
+
+    <div class="btnrow">
+      <button type="button" class="btn" id="btnSk">Senderkataster öffnen</button>
+      <button type="button" class="btn" id="btnMastManual">Mast per Koordinaten</button>
+    </div>
+    <p class="hint" id="skStand"></p>
+  </div>
+
+  <div class="card">
+    <h2>Sender in deiner Nähe</h2>
+    <p class="sub">Aus dem lokalen Datenbestand, nach Entfernung von deinem Standort sortiert. Tippen wählt den Sender als Ziel.</p>
+    <div id="nearList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Peilung zum Mast</h2>
+    <p class="sub" id="aimSub">Wähle unten einen Mast aus, dann rechnet die App Richtung und Entfernung von deinem Standort aus.</p>
+    <div id="aimBox"></div>
+
+    <div class="grp-title">Deine Masten</div>
+    <div class="masts" id="mastList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Warum keine direkte Einbindung?</h2>
+    <div id="skInfo"></div>
+  </div>
+
+</section>
+
 <!-- ============ TAB: VERLAUF ============ -->
 <section id="tab-hist" class="hidden">
   <div class="card">
@@ -391,6 +520,7 @@ footer{text-align:center;font-size:11.5px;color:var(--tx3);padding:26px 14px 10p
 
 <div class="toast" id="toast"></div>
 
+<script src="masten.js"></script>
 <script>
 "use strict";
 
@@ -1024,12 +1154,20 @@ function renderRose(){
       <line x1="60" y1="20" x2="60" y2="42" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="3 3"/>
     </g>`;
 
+  /* Sollrichtung zum aktiven Mast */
+  const mb = activeMastBearing();
+  const mast = mb == null ? '' : `
+    <g transform="rotate(${mb} 60 60)">
+      <polygon points="60,4 64.5,13 55.5,13" fill="#e5484d"/>
+      <line x1="60" y1="13" x2="60" y2="22" stroke="#e5484d" stroke-width="2"/>
+    </g>`;
+
   $('#rose').innerHTML = `<svg viewBox="0 0 120 120">
       <circle cx="60" cy="60" r="52" fill="#12181f" stroke="var(--line)" stroke-width="1"/>
       ${ticks.join('')}
       ${lbl('N',60,26,'#e5484d')}${lbl('O',94,60,'var(--tx3)')}
       ${lbl('S',60,94,'var(--tx3)')}${lbl('W',26,60,'var(--tx3)')}
-      ${gh}${needle}
+      ${mast}${gh}${needle}
       <circle cx="60" cy="60" r="4" fill="var(--tx2)"/>
     </svg>
     <div class="rd" style="${shown==null?'':'opacity:0'}">
@@ -1069,6 +1207,8 @@ function updateGeoUI(){
 
   renderRose();
   renderGeoNote();
+  if(MAP.ready) drawOverlay();
+  renderAim();
 }
 
 function renderGeoNote(){
@@ -1213,6 +1353,490 @@ $('#i_mhead').addEventListener('input', () => {
 }));
 
 /* =====================================================================
+   Karte (basemap.at) – eigener, abhängigkeitsfreier Kachel-Renderer
+   ===================================================================== */
+const TS = 256;
+const LYR = {
+  karte:{url:'https://mapsneu.wien.gv.at/basemap/geolandbasemap/normal/google3857/{z}/{y}/{x}.png', max:19},
+  luft: {url:'https://mapsneu.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/{z}/{y}/{x}.jpeg', max:19}
+};
+const MAP = {lat:47.6, lon:13.6, z:7, layer:'karte', w:0, h:0, place:false, ready:false, userMoved:false};
+
+const projX = (lon,z) => (lon+180)/360*TS*(2**z);
+const projY = (lat,z) => {
+  const s = Math.sin(lat*Math.PI/180);
+  return (0.5 - Math.log((1+s)/(1-s))/(4*Math.PI))*TS*(2**z);
+};
+const unprojLon = (x,z) => x/(TS*(2**z))*360-180;
+const unprojLat = (y,z) => {
+  const n = Math.PI - 2*Math.PI*y/(TS*(2**z));
+  return 180/Math.PI*Math.atan(0.5*(Math.exp(n)-Math.exp(-n)));
+};
+function toScreen(lat,lon){
+  return {x: projX(lon,MAP.z)-projX(MAP.lon,MAP.z)+MAP.w/2,
+          y: projY(lat,MAP.z)-projY(MAP.lat,MAP.z)+MAP.h/2};
+}
+function fromScreen(px,py){
+  return {lat: unprojLat(projY(MAP.lat,MAP.z)+py-MAP.h/2, MAP.z),
+          lon: unprojLon(projX(MAP.lon,MAP.z)+px-MAP.w/2, MAP.z)};
+}
+const mPerPx = () => 156543.03392*Math.cos(MAP.lat*Math.PI/180)/(2**MAP.z);
+
+/* Peilung von a nach b, 0–360° rechtweisend */
+function bearing(a,b){
+  const t = Math.PI/180, f1 = a.lat*t, f2 = b.lat*t, dl = (b.lon-a.lon)*t;
+  const y = Math.sin(dl)*Math.cos(f2);
+  const x = Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+
+function drawTiles(){
+  const cont = $('#tiles'), n = 2**MAP.z;
+  const x0 = projX(MAP.lon,MAP.z)-MAP.w/2, y0 = projY(MAP.lat,MAP.z)-MAP.h/2;
+  const tx0 = Math.floor(x0/TS), ty0 = Math.floor(y0/TS);
+  const tx1 = Math.floor((x0+MAP.w)/TS), ty1 = Math.floor((y0+MAP.h)/TS);
+  /* gemeinsamer, ganzzahliger Ursprung: sonst entstehen Fugen zwischen den Kacheln */
+  const ox = Math.round(x0), oy = Math.round(y0);
+  const keep = new Set();
+  for(let tx=tx0; tx<=tx1; tx++){
+    for(let ty=ty0; ty<=ty1; ty++){
+      if(tx<0 || ty<0 || tx>=n || ty>=n) continue;
+      const key = `${MAP.layer}/${MAP.z}/${tx}/${ty}`;
+      keep.add(key);
+      let img = cont.querySelector(`[data-k="${key}"]`);
+      if(!img){
+        img = document.createElement('img');
+        img.dataset.k = key;
+        img.alt = '';
+        img.loading = 'eager';
+        img.onerror = () => { img.style.visibility = 'hidden'; };
+        img.src = LYR[MAP.layer].url.replace('{z}',MAP.z).replace('{x}',tx).replace('{y}',ty);
+        cont.appendChild(img);
+      }
+      img.style.left = (tx*TS-ox)+'px';
+      img.style.top  = (ty*TS-oy)+'px';
+    }
+  }
+  Array.from(cont.children).forEach(c => { if(!keep.has(c.dataset.k)) c.remove(); });
+}
+
+function drawOverlay(){
+  const svg = $('#ovl');
+  svg.setAttribute('width', MAP.w); svg.setAttribute('height', MAP.h);
+  svg.setAttribute('viewBox', `0 0 ${MAP.w} ${MAP.h}`);
+  const el = [];
+  const vis = p => p.x > -60 && p.x < MAP.w+60 && p.y > -60 && p.y < MAP.h+60;
+
+  /* Senderkataster-Standorte */
+  const tgt = target();
+  skInView().forEach(p => {
+    const q = toScreen(p.lat, p.lon);
+    const on = tgt && Math.abs(tgt.lat-p.lat) < 1e-6 && Math.abs(tgt.lon-p.lon) < 1e-6;
+    el.push(`<circle cx="${q.x}" cy="${q.y}" r="${on?7:5}" fill="${SKT[p.t].farbe}"
+      stroke="${on?'#fff':'rgba(13,17,23,.75)'}" stroke-width="${on?2.5:1.5}"/>`);
+  });
+  $('#skZoom').classList.toggle('hidden', !(MAP.z < 11 && (skOn('mobilfunk')||skOn('rundfunk')||skOn('messpunkt'))));
+
+  /* gespeicherte Messpositionen */
+  loadHist().forEach(h => {
+    if(!h.geo) return;
+    const p = toScreen(h.geo.lat, h.geo.lon);
+    if(!vis(p)) return;
+    el.push(`<circle cx="${p.x}" cy="${p.y}" r="5" fill="#7bc043" stroke="#0d1117" stroke-width="1.5"/>`);
+  });
+
+  /* eigene Masten */
+  const act = activeMast();
+  loadMasts().forEach(m => {
+    const p = toScreen(m.lat, m.lon);
+    if(!vis(p)) return;
+    const on = act && act.id === m.id;
+    el.push(`<g>
+      <path d="M${p.x} ${p.y} l-8 -13 a9 9 0 1 1 16 0 z" fill="${on?'#e5484d':'#8a5a2b'}"
+            stroke="#0d1117" stroke-width="1.5"/>
+      <circle cx="${p.x}" cy="${p.y-17}" r="3.5" fill="#0d1117"/>
+      ${on?`<text x="${p.x}" y="${p.y+15}" text-anchor="middle" font-size="11" font-weight="700"
+             fill="#fff" stroke="#0d1117" stroke-width="3" paint-order="stroke">${esc(m.name)}</text>`:''}
+    </g>`);
+  });
+
+  /* eigener Standort + Genauigkeit + Richtstrahl */
+  if(geo){
+    const p = toScreen(geo.lat, geo.lon);
+    if(geo.acc){
+      const r = geo.acc/mPerPx();
+      if(r > 3 && r < 4000)
+        el.push(`<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="rgba(59,157,255,.13)" stroke="rgba(59,157,255,.5)"/>`);
+    }
+    const hd = currentHeading();
+    if(hd){
+      const L = 130, w = 14*Math.PI/180, a = hd.deg*Math.PI/180;
+      const pt = (ang,len) => `${p.x+len*Math.sin(ang)},${p.y-len*Math.cos(ang)}`;
+      el.push(`<polygon points="${p.x},${p.y} ${pt(a-w,L)} ${pt(a,L*1.06)} ${pt(a+w,L)}"
+                fill="rgba(59,157,255,.28)" stroke="rgba(59,157,255,.75)" stroke-width="1.5"/>`);
+    }
+    /* Linie zum aktiven Ziel */
+    if(tgt){
+      const q = toScreen(tgt.lat, tgt.lon);
+      el.push(`<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"
+        stroke="#e5484d" stroke-width="2" stroke-dasharray="6 4" opacity=".85"/>`);
+    }
+    el.push(`<circle cx="${p.x}" cy="${p.y}" r="7" fill="#3b9dff" stroke="#fff" stroke-width="2.5"/>`);
+  }
+
+  svg.innerHTML = el.join('');
+}
+
+function drawMap(){
+  const box = $('#mapbox');
+  MAP.w = box.clientWidth; MAP.h = box.clientHeight;
+  if(!MAP.w || !MAP.h) return;
+  MAP.ready = true;
+  drawTiles(); drawOverlay();
+}
+
+/* --- Interaktion: Ziehen, Zoomen, Tippen --- */
+(function mapInput(){
+  const box = $('#mapbox');
+  let down = false, moved = 0, lx = 0, ly = 0, pinch = 0;
+
+  const pos = e => e.touches ? {x:e.touches[0].clientX, y:e.touches[0].clientY}
+                             : {x:e.clientX, y:e.clientY};
+  const dist2 = t => Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY);
+
+  function start(e){
+    if(e.touches && e.touches.length === 2){ pinch = dist2(e.touches); return; }
+    down = true; moved = 0;
+    const p = pos(e); lx = p.x; ly = p.y;
+    box.classList.add('drag');
+  }
+  function move(e){
+    if(e.touches && e.touches.length === 2 && pinch){
+      const d = dist2(e.touches);
+      if(Math.abs(d-pinch) > 60){ zoomBy(d > pinch ? 1 : -1); pinch = d; }
+      e.preventDefault(); return;
+    }
+    if(!down) return;
+    const p = pos(e), dx = p.x-lx, dy = p.y-ly;
+    lx = p.x; ly = p.y; moved += Math.abs(dx)+Math.abs(dy);
+    MAP.userMoved = true;
+    MAP.lon = unprojLon(projX(MAP.lon,MAP.z)-dx, MAP.z);
+    MAP.lat = unprojLat(projY(MAP.lat,MAP.z)-dy, MAP.z);
+    drawMap();
+    e.preventDefault();
+  }
+  function end(e){
+    box.classList.remove('drag');
+    pinch = 0;
+    if(down && moved < 6){
+      const r = box.getBoundingClientRect();
+      const p = e.changedTouches ? e.changedTouches[0] : e;
+      const sx = p.clientX-r.left, sy = p.clientY-r.top;
+      if(MAP.place) placeMast(fromScreen(sx, sy));
+      else {
+        /* Sender unter dem Finger suchen (Trefferradius 16 px) */
+        let best = null, bd = 16;
+        skInView().forEach(q => {
+          const s = toScreen(q.lat, q.lon), d = Math.hypot(s.x-sx, s.y-sy);
+          if(d < bd){ bd = d; best = q; }
+        });
+        if(best) selectSk(best);
+      }
+    }
+    down = false;
+  }
+  box.addEventListener('mousedown', start);
+  window.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  box.addEventListener('touchstart', start, {passive:false});
+  box.addEventListener('touchmove', move, {passive:false});
+  box.addEventListener('touchend', end);
+  box.addEventListener('wheel', e => { zoomBy(e.deltaY < 0 ? 1 : -1); e.preventDefault(); }, {passive:false});
+})();
+
+function zoomBy(d){
+  const z = Math.max(6, Math.min(LYR[MAP.layer].max, MAP.z+d));
+  if(z === MAP.z) return;
+  MAP.z = z; MAP.userMoved = true; drawMap();
+}
+function centerOnMe(){
+  if(!geo){ toast('Noch kein Standort – im Tab „Messung“ zuerst ermitteln'); return; }
+  MAP.lat = geo.lat; MAP.lon = geo.lon;
+  if(MAP.z < 15) MAP.z = 16;
+  MAP.userMoved = true; drawMap();
+}
+function setPlace(on){
+  MAP.place = on;
+  $('#mapbox').classList.toggle('place', on);
+  $('#mAdd').classList.toggle('on', on);
+  $('#mapHint').classList.toggle('hidden', !on);
+  $('#mapHint').textContent = 'Tippe auf die Karte, wo der Mast steht';
+}
+
+$('#mZin').addEventListener('click', () => zoomBy(1));
+$('#mZout').addEventListener('click', () => zoomBy(-1));
+$('#mLoc').addEventListener('click', centerOnMe);
+$('#mAdd').addEventListener('click', () => setPlace(!MAP.place));
+$$('.maplyr button').forEach(b => b.addEventListener('click', () => {
+  $$('.maplyr button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  MAP.layer = b.dataset.lyr;
+  MAP.z = Math.min(MAP.z, LYR[MAP.layer].max);
+  $('#tiles').innerHTML = '';
+  drawMap();
+}));
+$('#btnSk').addEventListener('click', () => window.open('https://www.senderkataster.at/', '_blank', 'noopener'));
+window.addEventListener('resize', () => { if(MAP.ready) drawMap(); });
+$$('#skFilter input').forEach(c => c.addEventListener('change', () => {
+  if(MAP.ready) drawOverlay();
+  renderNear();
+}));
+
+/* =====================================================================
+   Senderkataster-Datenbestand (lokal, einmalig abgerufen)
+   ===================================================================== */
+const SKT = {
+  mobilfunk:{farbe:'#ff8f3a', label:'Mobilfunk'},
+  rundfunk: {farbe:'#b07cff', label:'Rundfunk'},
+  messpunkt:{farbe:'#8a95a1', label:'Messpunkt'}
+};
+let SKP = [];            // alle Standorte, nach Breite sortiert
+let skSel = null;        // angetippter Sender (nicht dauerhaft gespeichert)
+
+(function decodeSK(){
+  if(!window.SK || !SK.gruppen) return;
+  SK.gruppen.forEach(g => {
+    for(let i=0; i+8<=g.d.length; i+=8){
+      SKP.push({
+        lat: SK.lat0 + parseInt(g.d.substr(i,4),36)/1e5,
+        lon: SK.lon0 + parseInt(g.d.substr(i+4,4),36)/1e5,
+        t: g.t
+      });
+    }
+  });
+  SKP.sort((a,b) => a.lat-b.lat);
+})();
+
+const skOn = t => { const c = $('#f_'+t); return c ? c.checked : false; };
+
+/* untere Schranke per Binaersuche – die Liste ist nach Breite sortiert */
+function skLower(lat){
+  let lo = 0, hi = SKP.length;
+  while(lo < hi){ const m = (lo+hi) >> 1; if(SKP[m].lat < lat) lo = m+1; else hi = m; }
+  return lo;
+}
+function skInView(){
+  if(!SKP.length || MAP.z < 11) return [];
+  const nw = fromScreen(-40,-40), se = fromScreen(MAP.w+40, MAP.h+40);
+  const out = [];
+  for(let i = skLower(se.lat); i < SKP.length && SKP[i].lat <= nw.lat; i++){
+    const p = SKP[i];
+    if(p.lon < nw.lon || p.lon > se.lon) continue;
+    if(!skOn(p.t)) continue;
+    out.push(p);
+    if(out.length > 600) break;
+  }
+  return out;
+}
+function skNearest(n){
+  if(!geo || !SKP.length) return [];
+  const win = 0.25;                                   // grobe Vorauswahl ueber die Breite
+  const out = [];
+  for(let i = skLower(geo.lat-win); i < SKP.length && SKP[i].lat <= geo.lat+win; i++){
+    const p = SKP[i];
+    if(!skOn(p.t)) continue;
+    out.push({p, d: distM(geo, p)});
+  }
+  out.sort((a,b) => a.d-b.d);
+  return out.slice(0, n);
+}
+const skName = p => SKT[p.t].label + ' ' + p.lat.toFixed(4) + ', ' + p.lon.toFixed(4);
+
+function renderNear(){
+  const box = $('#nearList');
+  if(!SKP.length){ box.innerHTML = `<div class="empty"><span class="ic">📄</span>
+    Datei <b>masten.js</b> nicht geladen – ohne sie gibt es keinen Datenbestand.</div>`; return; }
+  if(!geo){ box.innerHTML = `<div class="empty"><span class="ic">📍</span>
+    Ermittle im Tab „Messung“ deinen Standort, dann erscheinen hier die nächstgelegenen Sender.</div>`; return; }
+  const list = skNearest(8);
+  if(!list.length){ box.innerHTML = `<div class="empty"><span class="ic">🔍</span>
+    Kein Sender der gewählten Art in Reichweite.</div>`; return; }
+
+  const cur = target();
+  box.innerHTML = '<div class="near">' + list.map((o,i) => {
+    const b = bearing(geo, o.p);
+    const on = cur && Math.abs(cur.lat-o.p.lat) < 1e-6 && Math.abs(cur.lon-o.p.lon) < 1e-6;
+    return `<div class="nr${on?' on':''}" data-i="${i}">
+      <span class="ic" style="background:${SKT[o.p.t].farbe}"></span>
+      <div class="bd">
+        <div class="t1">${SKT[o.p.t].label}${on?' 🎯':''}</div>
+        <div class="t2">${o.p.lat.toFixed(5)}, ${o.p.lon.toFixed(5)}</div>
+      </div>
+      <div class="rt">${distTxt(o.d)}<span>${Math.round(b)}° ${dirName(b)}</span></div>
+    </div>`;
+  }).join('') + '</div>';
+
+  $$('.nr', box).forEach(el => el.addEventListener('click', () => {
+    const o = list[+el.dataset.i];
+    selectSk(o.p);
+  }));
+}
+
+function selectSk(p){
+  skSel = {lat:p.lat, lon:p.lon, name:skName(p), t:p.t, sk:true};
+  localStorage.setItem(LSA, '');
+  renderMasts(); renderNear(); drawOverlay(); updateGeoUI();
+  toast('Ziel: ' + SKT[p.t].label + ' in ' + distTxt(geo ? distM(geo,p) : 0));
+}
+
+/* =====================================================================
+   Masten verwalten & anpeilen
+   ===================================================================== */
+const LSM = 'signaltuner.masts.v1', LSA = 'signaltuner.activemast.v1';
+const loadMasts = () => { try{ return JSON.parse(localStorage.getItem(LSM)) || []; }catch{ return []; } };
+const saveMasts = m => localStorage.setItem(LSM, JSON.stringify(m));
+function activeMast(){
+  const id = localStorage.getItem(LSA);
+  return loadMasts().find(m => String(m.id) === String(id)) || null;
+}
+function setActiveMast(id){
+  skSel = null;
+  localStorage.setItem(LSA, id == null ? '' : String(id));
+  renderMasts(); renderNear(); drawOverlay(); updateGeoUI();
+}
+/* aktuelles Peilziel: angetippter Sender hat Vorrang vor gespeichertem Mast */
+function target(){ return skSel || activeMast(); }
+
+function placeMast(ll){
+  const name = prompt('Name des Masts:', 'Mast ' + (loadMasts().length + 1));
+  if(name === null) return;
+  const m = {id:Date.now(), name:name.trim() || 'Mast', lat:ll.lat, lon:ll.lon};
+  const all = loadMasts(); all.push(m); saveMasts(all);
+  setPlace(false); setActiveMast(m.id); drawMap();
+  toast('Mast gesetzt: ' + m.name);
+}
+$('#btnMastManual').addEventListener('click', () => {
+  const s = prompt('Koordinaten des Masts (Breite, Länge):', geo ? `${geo.lat.toFixed(5)}, ${geo.lon.toFixed(5)}` : '46.61, 13.85');
+  if(s === null) return;
+  const p = s.split(/[,;\s]+/).map(x => parseFloat(x.replace(',','.'))).filter(x => !isNaN(x));
+  if(p.length < 2 || Math.abs(p[0]) > 90 || Math.abs(p[1]) > 180){ toast('Koordinaten nicht lesbar'); return; }
+  placeMast({lat:p[0], lon:p[1]});
+});
+
+/* Peilung zum aktiven Mast – wird auch von der Kompassrose genutzt */
+function activeMastBearing(){
+  const m = target();
+  if(!m || !geo) return null;
+  return bearing(geo, m);
+}
+
+function renderAim(){
+  const m = target(), box = $('#aimBox');
+  if(!m){ box.innerHTML = ''; $('#aimSub').textContent =
+    'Tippe einen Sender auf der Karte oder in der Liste an – dann rechnet die App Richtung und Entfernung von deinem Standort aus.'; return; }
+  if(!geo){ box.innerHTML = `<div class="note info"><span class="ic">💡</span><div>
+    <b>Standort fehlt</b><p>Ermittle im Tab „Messung“ deinen Standort – erst dann kann die Richtung zu
+    „${esc(m.name)}“ berechnet werden.</p></div></div>`;
+    $('#aimSub').textContent = ''; return; }
+
+  const tb = bearing(geo, m), d = distM(geo, m);
+  const hd = currentHeading();
+  $('#aimSub').innerHTML = `Aktives Ziel: <b>${esc(m.name)}</b>`;
+
+  let turn = '';
+  if(hd){
+    const dv = ((tb - hd.deg + 540) % 360) - 180;
+    const a = Math.abs(dv);
+    turn = a < 3
+      ? `<div class="turn ok">Ausrichtung passt<span class="s">Abweichung unter 3° – feiner geht es mit dem Handykompass nicht.</span></div>`
+      : `<div class="turn">${dv > 0 ? '↻ ' + Math.round(a) + '° nach rechts' : '↺ ' + Math.round(a) + '° nach links'}
+         <span class="s">von ${Math.round(hd.deg)}° auf ${Math.round(tb)}° drehen${a>90?' – der Mast liegt fast hinter dir':''}</span></div>`;
+  } else {
+    turn = `<div class="turn">Sollrichtung ${Math.round(tb)}° ${dirName(tb)}
+      <span class="s">Starte den Kompass oder trage die Antennenrichtung manuell ein, dann zeigt dir die App die Korrektur.</span></div>`;
+  }
+
+  box.innerHTML = `<div class="aim">
+      <div class="c"><div class="lb">Entfernung</div><div class="vl">${distTxt(d)}</div>
+        <div class="sm">Luftlinie</div></div>
+      <div class="c"><div class="lb">Sollrichtung</div><div class="vl">${Math.round(tb)}°</div>
+        <div class="sm">${dirName(tb)}</div></div>
+      <div class="c"><div class="lb">Ist-Richtung</div><div class="vl">${hd ? Math.round(hd.deg)+'°' : '–'}</div>
+        <div class="sm">${hd ? dirName(hd.deg) : 'unbekannt'}</div></div>
+    </div>${turn}
+    ${d < 300 ? `<p class="hint">Der Mast ist sehr nah – auf so kurzer Distanz ist die Richtung unkritisch,
+      dafür kann der Empfänger übersteuern. Achte eher auf den RSSI-Hinweis in der Auswertung.</p>` : ''}
+    ${d > 15000 ? `<p class="hint">Über 15 km sind für Mobilfunk sehr viel. Prüfe, ob wirklich dieser Mast
+      deine Zelle ist – der Timing Advance in der Messung verrät dir die tatsächliche Entfernung.</p>` : ''}
+    ${m.sk ? `<div class="btnrow"><button type="button" class="btn sm" id="btnKeep">Als eigenen Mast speichern</button></div>
+      <p class="hint">Die Standorte aus dem Kataster sind bewusst ungenau gehalten – rechne mit einigen
+      Dutzend Metern Abweichung. Als Startpunkt fürs Ausrichten reicht das; die letzten Grad machst du über den SINR.</p>` : ''}`;
+
+  if(m.sk) $('#btnKeep').addEventListener('click', () => {
+    const name = prompt('Name für diesen Mast:', SKT[m.t].label + ' ' + Math.round(bearing(geo,m)) + '°');
+    if(name === null) return;
+    const all = loadMasts(), nm = {id:Date.now(), name:name.trim() || m.name, lat:m.lat, lon:m.lon};
+    all.push(nm); saveMasts(all); setActiveMast(nm.id); drawMap();
+    toast('Gespeichert: ' + nm.name);
+  });
+}
+
+function renderMasts(){
+  const all = loadMasts(), act = activeMast(), box = $('#mastList');
+  if(!all.length){
+    box.innerHTML = `<div class="empty"><span class="ic">🗼</span>
+      Noch kein Mast gespeichert.<br>Setze einen mit 📍 auf der Karte.</div>`;
+    renderAim(); return;
+  }
+  box.innerHTML = all.map(m => {
+    const on = act && act.id === m.id;
+    const d = geo ? distTxt(distM(geo, m)) + ' · ' + Math.round(bearing(geo, m)) + '° ' + dirName(bearing(geo, m)) : '';
+    return `<div class="mst${on?' on':''}">
+      <div class="bd" data-sel="${m.id}" style="cursor:pointer">
+        <div class="nm">${on?'🎯 ':''}${esc(m.name)}</div>
+        <div class="mt">${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}${d ? ' · ' + d : ''}</div>
+      </div>
+      <button class="btn sm" data-go="${m.id}">Karte</button>
+      <button class="x" data-rm="${m.id}" title="Löschen">×</button>
+    </div>`;
+  }).join('');
+
+  $$('[data-sel]', box).forEach(b => b.addEventListener('click', () => setActiveMast(b.dataset.sel)));
+  $$('[data-go]', box).forEach(b => b.addEventListener('click', () => {
+    const m = loadMasts().find(x => String(x.id) === b.dataset.go);
+    MAP.lat = m.lat; MAP.lon = m.lon; MAP.z = Math.max(MAP.z, 15);
+    setActiveMast(m.id); drawMap();
+  }));
+  $$('[data-rm]', box).forEach(b => b.addEventListener('click', () => {
+    saveMasts(loadMasts().filter(x => String(x.id) !== b.dataset.rm));
+    if(activeMast() == null) localStorage.setItem(LSA,'');
+    renderMasts(); drawOverlay();
+  }));
+  renderAim();
+}
+
+function renderSkInfo(){
+  const n = SKP.length;
+  $('#skStand').innerHTML = n
+    ? `Lokaler Datenbestand: <b>${n.toLocaleString('de-AT')}</b> Standorte, Stand ${SK.stand}. Die Karte fragt nichts nach – alles liegt auf dem Gerät.`
+    : `<b>masten.js</b> fehlt – ohne diese Datei zeigt die Karte keine Sender.`;
+
+  $('#skInfo').innerHTML = [
+    ['Woher die Daten kommen',
+     `Der Senderkataster lädt beim Öffnen seiner Seite alle Standorte in einem einzigen Aufruf. Genau dieser Aufruf wurde <b>ein Mal</b> ausgeführt und das Ergebnis in <code>masten.js</code> abgelegt – ${n.toLocaleString('de-AT')} Standorte in ${SKT.mobilfunk.label}, ${SKT.rundfunk.label} und ${SKT.messpunkt.label}. Die App fragt danach nie wieder etwas ab: keine Last für den Betreiber, und für dich funktioniert alles offline.`],
+    ['Warum die Seite nicht direkt eingebettet ist',
+     'Zwei technische Gründe: Die Schnittstelle setzt keinen <b>CORS-Header</b>, ein Browser verweigert deshalb den direkten Zugriff aus einer fremden Seite heraus. Und die Seite ist eine Single-Page-App, deren Adresse sich beim Verschieben der Karte nicht ändert – es gibt also keinen Link der Form „zeige diese Koordinate“. Der lokale Datenbestand umgeht beides.'],
+    ['Wie genau sind die Standorte?',
+     'Der Betreiber weist ausdrücklich darauf hin, dass die Standortadressen aus rechtlichen Gründen nicht offengelegt werden und ein konkreter Standort anhand des Kartenpunkts nicht exakt identifizierbar ist. Die Punkte sind also <b>bewusst näherungsweise</b>. Für die Peilung heißt das: auf 3 km Entfernung verursachen 50 m Lageabweichung rund 1° Richtungsfehler – als Startwert völlig ausreichend, die letzten Grad optimierst du ohnehin über den SINR.'],
+    ['Datenbestand aktualisieren',
+     'Die Standorte ändern sich langsam, laut Betreiber wird alle zwei Wochen aktualisiert. Wenn du den Bestand auffrischen willst, muss <code>masten.js</code> neu erzeugt werden – das Skript dafür liegt bei den Projektnotizen. Ein- bis zweimal im Jahr reicht dafür völlig.'],
+    ['Zur Nutzung',
+     'Die Daten liegen hier für deinen <b>privaten Gebrauch</b>. Sie stammen vom Forum Mobilkommunikation und stehen nicht unter einer freien Lizenz – gib die Datei also nicht weiter und veröffentliche sie nicht. Die Kartengrundlage von basemap.at ist dagegen amtlich und frei nutzbar (CC BY 4.0).']
+  ].map(r => `<details class="acc"><summary>${r[0]}<span class="ar">›</span></summary>
+     <div class="body"><p>${r[1]}</p></div></details>`).join('');
+}
+
+/* =====================================================================
    Verlauf
    ===================================================================== */
 function savePos(){
@@ -1315,9 +1939,15 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
    ===================================================================== */
 function switchTab(t){
   $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-  $('#tab-mess').classList.toggle('hidden', t !== 'mess');
-  $('#tab-hist').classList.toggle('hidden', t !== 'hist');
+  ['mess','map','hist'].forEach(k => $('#tab-'+k).classList.toggle('hidden', k !== t));
   window.scrollTo({top:0});
+  if(t === 'map'){
+    if(geo && !MAP.userMoved){
+      MAP.lat = geo.lat; MAP.lon = geo.lon;
+      if(MAP.z < 15) MAP.z = 16;
+    }
+    drawMap(); renderMasts(); renderNear();
+  }
 }
 
 $$('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -1372,6 +2002,9 @@ $('#btnWipe').addEventListener('click', () => {
 buildForm();
 renderExplain();
 renderRules();
+renderSkInfo();
+renderMasts();
+renderNear();
 updateGeoUI();
 renderHist();
 
