@@ -94,6 +94,13 @@ h3{font-size:15px;margin:0 0 8px}
 .f input[type=number]{-moz-appearance:textfield}
 .pill{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;letter-spacing:.3px}
 .hint{font-size:11px;color:var(--tx3);margin-top:5px;line-height:1.35}
+/* Vorzeichen-Umschalter: die Zahlentastatur am Handy hat kein Minus */
+.sgn{flex:0 0 auto;width:34px;height:34px;border-radius:9px;border:1px solid var(--line2);
+  background:var(--bg2);color:var(--tx2);font:inherit;font-size:16px;font-weight:700;
+  cursor:pointer;display:grid;place-items:center;padding:0;line-height:1}
+.sgn:hover{border-color:#5a6775;color:var(--tx)}
+.sgn.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.autoneg{font-size:10.5px;color:var(--tx3);margin-top:4px}
 
 /* Bewertungsfarben */
 .c-exc{background:rgba(46,168,82,.18);color:#57d17c}
@@ -396,9 +403,10 @@ footer{text-align:center;font-size:11.5px;color:var(--tx3);padding:26px 14px 10p
       <div class="f" data-k="mtilt">
         <label>Neigung / Elevation<span class="u">Grad</span></label>
         <div class="row">
+          <button type="button" class="sgn" id="sgnTilt" title="Vorzeichen umschalten">±</button>
           <input type="number" inputmode="decimal" id="i_mtilt" placeholder="5" step="1" min="-45" max="90">
         </div>
-        <div class="hint">Positiv = nach oben geneigt. Bei Richtantennen mit anfangs 0° starten.</div>
+        <div class="hint">Positiv = nach oben geneigt, für abwärts auf ± tippen. Bei Richtantennen mit 0° starten.</div>
       </div>
       <div class="f" data-k="mnote">
         <label>Notiz zum Aufbau<span class="u">frei</span></label>
@@ -831,13 +839,18 @@ function buildForm(){
           m.options.map(o => `<option value="${o}"${String(v)===o?' selected':''}>${o||'– keine Angabe –'}</option>`).join('') +
           `</select></div></div>`;
       } else {
+        const sm = signMode(m);
         html += `<div class="f" data-k="${k}">
           <label>${m.name}<span class="u">${ul}</span></label>
           <div class="row">
+            ${sm === 'both' ? `<button type="button" class="sgn" data-sgn="${k}" title="Vorzeichen umschalten">±</button>` : ''}
             <input type="number" inputmode="decimal" id="i_${k}" placeholder="${m.ph}"
                    step="${m.step}" min="${m.min}" max="${m.max}" value="${v}">
             <span class="pill" id="p_${k}" style="display:none"></span>
-          </div></div>`;
+          </div>
+          ${sm === 'neg' ? `<div class="autoneg">Minus nicht nötig – wird automatisch gesetzt</div>` : ''}
+          ${sm === 'both' ? `<div class="autoneg">Für negative Werte auf ± tippen</div>` : ''}
+        </div>`;
       }
     });
     html += `</div>`;
@@ -847,8 +860,39 @@ function buildForm(){
 
   $$('#form input, #form select').forEach(el => {
     el.addEventListener('input', () => livePill(el.id.slice(2)));
+    /* Beim Verlassen des Feldes das Vorzeichen sichtbar korrigieren */
+    el.addEventListener('change', () => {
+      const k = el.id.slice(2);
+      if(el.type !== 'number' || el.value === '') return;
+      const n = normVal(k, parseFloat(el.value));
+      if(!isNaN(n) && n !== parseFloat(el.value)) el.value = n;
+      livePill(k);
+    });
     livePill(el.id.slice(2));
   });
+
+  $$('#form .sgn').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.sgn, el = $('#i_'+k), v = parseFloat(el.value);
+    if(isNaN(v)){ toast('Zuerst den Wert eingeben, dann ±'); el.focus(); return; }
+    el.value = -v;
+    livePill(k);
+  }));
+}
+
+/* Vorzeichen-Verhalten aus dem Wertebereich ableiten:
+   'neg'  = kann nur negativ sein (RSRP, RSRQ, RSSI) -> Minus automatisch
+   'both' = beide Vorzeichen moeglich (SINR, TX-Power) -> Umschalter
+   'pos'  = nie negativ (CQI, Ping, TA) */
+function signMode(m){
+  if(m.type === 'select' || m.max == null || m.min == null) return 'pos';
+  if(m.max <= 0) return 'neg';
+  if(m.min < 0)  return 'both';
+  return 'pos';
+}
+function normVal(k, v){
+  const m = M[k];
+  if(!m || isNaN(v)) return v;
+  return (signMode(m) === 'neg' && v > 0) ? -v : v;
 }
 
 function livePill(k){
@@ -857,7 +901,7 @@ function livePill(k){
   box.classList.toggle('filled', has);
   if(!pill) return;
   if(!has || m.noScore){ pill.style.display = 'none'; return; }
-  const s = interp(m.scale, parseFloat(el.value));
+  const s = interp(m.scale, normVal(k, parseFloat(el.value)));
   const c = catOf(s);
   pill.style.display = '';
   pill.className = 'pill c-'+c.key;
@@ -868,7 +912,7 @@ function collectRaw(){
   const o = {};
   $$('#form input, #form select').forEach(el => {
     const k = el.id.slice(2);
-    if(el.value !== '') o[k] = el.type === 'number' ? parseFloat(el.value) : el.value;
+    if(el.value !== '') o[k] = el.type === 'number' ? normVal(k, parseFloat(el.value)) : el.value;
   });
   return o;
 }
@@ -1124,8 +1168,11 @@ const dirName = d => DIRS[Math.round(((d%360)+360)%360 / 22.5) % 16];
 let geo = null;           // {lat, lon, acc, alt, ts}
 let liveHead = null;      // laufender Kompasswert
 let headAbs = true;       // liefert das Gerät echte Nordrichtung?
+let absSeen = 0;          // Zeitstempel des letzten Events mit Nordbezug
+let compEvents = 0;       // brauchbare Events seit dem Start – 0 heißt: kein Sensor/blockiert
+let compDead = false;     // Diagnose für den Hinweistext
 let fixedHead = null;     // per Button eingefrorener Wert
-let watchId = null, compassOn = false, geoTimer = null;
+let watchId = null, compassOn = false, geoTimer = null, compTimer = null;
 
 function renderRose(){
   const manual = parseFloat($('#i_mhead').value);
@@ -1216,7 +1263,14 @@ function renderGeoNote(){
   if(!window.isSecureContext){
     n.push('⚠️ GPS und Kompass funktionieren nur, wenn die App über <b>https</b> oder <b>localhost</b> geöffnet wird. Beim direkten Öffnen der Datei blockiert der Browser beide. Nutze so lange die manuelle Eingabe unten – oder lege die App auf einen https-Speicherort (siehe README).');
   }
-  if(compassOn && !headAbs){
+  if(compassOn && compDead){
+    n.push('⚠️ Der Browser liefert <b>gar keine</b> Orientierungsdaten. Zwei mögliche Gründe: '
+      + 'entweder sind die <b>Bewegungssensoren für diese Seite blockiert</b> – in Chrome links neben der Adresse '
+      + 'antippen → <i>Berechtigungen</i> → <i>Bewegungssensoren</i> auf „zulassen“ – oder das Gerät hat schlicht '
+      + 'keinen Magnetsensor. Prüfen kannst du das mit einer beliebigen Kompass-App: zeigt die auch nichts, fehlt die Hardware. '
+      + 'Dann bleibt die manuelle Eingabe unten.');
+  }
+  if(compassOn && !compDead && !headAbs){
     n.push('⚠️ Dein Gerät liefert nur eine <b>relative</b> Drehung ohne Nordbezug. Der Wert taugt dann zum Vergleich zweier Ausrichtungen, nicht als echte Himmelsrichtung. Leg das Handy flach hin und beschreibe eine Acht in der Luft, um den Magnetsensor zu kalibrieren.');
   }
   if(compassOn){
@@ -1260,23 +1314,30 @@ function stopGeo(ok){
   updateGeoUI();
 }
 
+/* Liefert Grad + ob der Wert echten Nordbezug hat. Wichtig: der Nordbezug wird
+   ausschließlich aus dem tatsächlich eingetroffenen Event abgeleitet, nie aus einer
+   Feature-Detection – Chrome/Android kennt 'deviceorientationabsolute' auch auf
+   Geräten ganz ohne Magnetsensor und feuert es dann einfach nie. */
 function headingFrom(e){
   if(typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)){
-    headAbs = true; return e.webkitCompassHeading;           // iOS: bereits echte Nordrichtung
+    return {deg: e.webkitCompassHeading, abs: true};          // iOS: bereits echte Nordrichtung
   }
   if(typeof e.alpha === 'number' && !isNaN(e.alpha)){
-    if(e.absolute === true) headAbs = true;
-    return (360 - e.alpha) % 360;
+    return {deg: (360 - e.alpha) % 360,
+            abs: e.absolute === true || e.type === 'deviceorientationabsolute'};
   }
   return null;
 }
 function onOrient(e){
-  if(e.type === 'deviceorientation' && headAbs && e.absolute !== true &&
-     typeof e.webkitCompassHeading !== 'number') return;      // absoluten Kanal bevorzugen
   const h = headingFrom(e);
   if(h == null) return;
-  liveHead = h;
-  if(fixedHead == null) updateGeoUI();
+  compEvents++;
+  if(h.abs) absSeen = Date.now();
+  else if(Date.now() - absSeen < 3000) return;   // solange ein absoluter Kanal liefert, hat er Vorrang
+  const wasAbs = headAbs;
+  headAbs = h.abs;
+  liveHead = h.deg;
+  if(fixedHead == null || wasAbs !== headAbs) updateGeoUI();
 }
 async function startCompass(){
   if(compassOn){ stopCompass(); return; }
@@ -1288,21 +1349,26 @@ async function startCompass(){
       if(r !== 'granted'){ toast('Kompasszugriff abgelehnt'); return; }
     }catch{ toast('Kompass konnte nicht gestartet werden'); return; }
   }
-  headAbs = 'ondeviceorientationabsolute' in window;
-  window.addEventListener('deviceorientationabsolute', onOrient, true);
+  headAbs = true; absSeen = 0; compEvents = 0; compDead = false;
+  if('ondeviceorientationabsolute' in window)
+    window.addEventListener('deviceorientationabsolute', onOrient, true);
   window.addEventListener('deviceorientation', onOrient, true);
   compassOn = true;
   updateGeoUI();
-  setTimeout(() => {
-    if(compassOn && liveHead == null){
-      toast('Keine Kompassdaten – Gerät hat evtl. keinen Magnetsensor');
+  clearTimeout(compTimer);
+  compTimer = setTimeout(() => {
+    if(compassOn && compEvents === 0){
+      compDead = true;
+      toast('Keine Kompassdaten – siehe Hinweis');
+      updateGeoUI();
     }
   }, 2500);
 }
 function stopCompass(){
   window.removeEventListener('deviceorientationabsolute', onOrient, true);
   window.removeEventListener('deviceorientation', onOrient, true);
-  compassOn = false; liveHead = null;
+  clearTimeout(compTimer);
+  compassOn = false; liveHead = null; compDead = false;
   updateGeoUI();
 }
 
@@ -1351,6 +1417,11 @@ $('#i_mhead').addEventListener('input', () => {
 ['#i_mtilt','#i_mnote'].forEach(s => $(s).addEventListener('input', () => {
   $(s).closest('.f').classList.toggle('filled', $(s).value !== '');
 }));
+$('#sgnTilt').addEventListener('click', () => {
+  const el = $('#i_mtilt'), v = parseFloat(el.value);
+  if(isNaN(v)){ toast('Zuerst den Wert eingeben, dann ±'); el.focus(); return; }
+  el.value = -v;
+});
 
 /* =====================================================================
    Karte (basemap.at) – eigener, abhängigkeitsfreier Kachel-Renderer

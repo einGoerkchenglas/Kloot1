@@ -10,3 +10,8 @@ Thumbs.db
 
 # lokale Claude-Code-Einstellungen (geraetespezifisch)
 .claude/settings.local.json
+
+# Zugangsdaten und heruntergeladene Rohdaten - nie einchecken
+.env
+*.token
+tools/_ocid_*.csv.gz
